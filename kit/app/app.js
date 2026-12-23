@@ -53,7 +53,7 @@ function status() {
   $('connectText').textContent = link === 'on' ? `${dev.name}에 연결됐어요.` : link === 'retry' ? '연결이 끊겨 다시 잇고 있어요. 보드의 전원을 확인해 주세요.' : D.BlePaper.ok ? '보드에 전원을 켜고 눌러 주세요.' : '이 브라우저는 블루투스 연결을 지원하지 않아요. PC나 안드로이드의 Chrome, Edge에서 열어 주세요. 연습은 여기서도 할 수 있어요.';
   $('ble').hidden = $('usb').hidden = $('sim').hidden = link !== 'off'; $('cut').hidden = link === 'off';
   $('ble').disabled = !D.BlePaper.ok; if (!D.UsbPaper.ok) $('usb').hidden = true;
-  $('bendbox').hidden = dev?.kind !== 'sim';
+  $('bendbox').hidden = dev?.kind !== 'sim'; if (page === 'space') paint();
   if (link === 'retry') notice('연결이 끊겼어요. 다시 잇는 중이에요.'); else if (link === 'on' && $('notice').textContent.startsWith('연결이 끊')) notice('');
   else if (link === 'off' && session) notice('연결이 끊어졌어요. 활동 화면에서 다시 연결해 주세요. 지금까지의 기록은 남아 있어요.');
   if (page === 'cal') drawCal(); if (page === 'exam') drawExam();
@@ -86,10 +86,12 @@ function bars(box) {
 }
 function render() {
   if (page === 'cal') { bars($('calSensors')); $('calState').textContent = link !== 'on' ? '종이가 연결되지 않았어요.' : smooth?.some(P.broken) ? STATE.sensor : cal ? '보정이 되어 있어요.' : '아직 보정하지 않았어요.'; return; }
+  if (page === 'space') { Space.paper(now?.state === 'ok' ? now.kappa : null, link === 'on' && !!cal); return; }
   if (page !== 'live') return;
   bars($('sensors'));
   const ok = now?.state === 'ok', hide = session?.hide, k = ok ? now.kappa : 0;
-  $('state').textContent = link !== 'on' ? '연결이 끊겨서 값을 멈췄어요.' : !cal ? '보정을 먼저 해 주세요.' : ok ? '' : STATE[now?.state] ?? '값을 기다리는 중이에요.';
+  const why = now?.state === 'uneven' && Math.abs(now.each[0] - now.each[2]) > Math.abs(now.each[0] - now.each[1]) ? '종이가 비틀렸어요. 위아래를 같은 만큼 구부려 주세요.' : STATE[now?.state];
+  $('state').textContent = link !== 'on' ? '연결이 끊겨서 값을 멈췄어요.' : !cal ? '보정을 먼저 해 주세요.' : ok ? '' : why ?? '값을 기다리는 중이에요.';
   $('k').textContent = !ok ? '-' : hide ? '?' : fmt(k) + ' /m'; $('kcm').textContent = !ok || hide ? '' : `= ${fmt(k / 100, 3)} /cm`;
   $('r').textContent = !ok ? '-' : hide ? '?' : radiusText(k); $('gauss').textContent = ok ? '0' : '-';
   if (ok) view.set(k, true); else if (view.live) view.set(view.k, false);
@@ -116,6 +118,7 @@ function chart(svg, series, marks = []) {
 const ACTS = [
   { id: 'cylinder', name: '원통의 곡률 맞히기', text: '원통에 대 보기 전에 곡률을 예상하고, 재 본 값과 비교해요.' },
   { id: 'double', name: '반지름이 절반이면?', text: '20 cm와 10 cm 원통을 차례로 재고, 곡률이 몇 배가 되는지 알아봐요.' },
+  { id: 'follow', name: '화면 모양 따라 하기', text: '화면에 나온 점선과 똑같아지게 종이를 구부려요. 숫자는 가려 둬요.' },
   { id: 'free', name: '자유롭게 구부리기', text: '마음대로 구부리면서 숫자와 모양이 어떻게 바뀌는지 봐요.' },
 ];
 $('acts').append(...ACTS.map(a => el('button', { type: 'button', onclick: () => begin(a) }, el('b', { textContent: a.name }), a.text)));
@@ -125,7 +128,7 @@ function begin(act) {
   const t = performance.now();
   session = { act, mode: mode(), start: new Date().toISOString(), t0: t, tick: 0, series: [], marks: [], hide: false, dirty: true };
   go('live'); $('taskTitle').textContent = act.name; $('taskText').textContent = act.text; $('taskOut').replaceChildren(); $('taskForm').replaceChildren();
-  ({ cylinder, double, free })[act.id]();
+  ({ cylinder, double, follow, free })[act.id]();
 }
 const field = (label, props) => { const input = el('input', { type: 'number', inputMode: 'decimal', step: 'any', ...props }); return [el('label', {}, label, input), input]; };
 async function measure(ref, label) {
@@ -169,6 +172,18 @@ function double() {
   };
   step();
 }
+function follow() {
+  const next = () => {
+    const goal = 5 + Math.floor(Math.random() * 25) / 2; session.hide = true; view.aim(goal);
+    $('taskText').textContent = '노란 점선에 맞게 구부린 다음, 그대로 잡고 눌러 주세요.'; $('taskOut').replaceChildren();
+    $('taskBtns').replaceChildren(btn('이 모양이에요', async () => {
+      const m = await measure(goal, `목표 반지름 ${fmt(100 / goal)} cm`); if (!m) return; const e = P.errorPct(m.kappa, goal); session.hide = false; paint();
+      $('taskOut').replaceChildren(el('p', { className: 'big', textContent: e <= 10 ? '거의 똑같아요!' : m.kappa > goal ? '조금 더 많이 구부렸어요.' : '조금 덜 구부렸어요.' }), el('p', { textContent: `목표는 ${fmt(goal)} /m, 만든 것은 ${fmt(m.kappa)} /m예요. ${fmt(e)}% 차이가 나요.` }));
+      $('taskBtns').replaceChildren(btn('다른 모양 하기', next, true), finishBtn());
+    }, true), finishBtn());
+  };
+  next();
+}
 function free() { $('taskBtns').replaceChildren(finishBtn()); }
 
 function finish() {
@@ -184,7 +199,13 @@ function store(rec) {
 }
 function detail(rec, svg) {
   return [rec.mode === 'sim' ? el('p', { className: 'sub', textContent: '연습용 가상 종이로 만든 기록이에요. 실제 측정이 아니에요.' }) : null, svg,
+    rec.series.length ? el('p', { textContent: summary(rec) }) : null,
     rec.marks.length ? table(['원통', '내 예상', '계산한 값', '잰 값', '오차'], rec.marks.map(m => [m.label, m.guess === null || m.guess === undefined ? '-' : fmt(m.guess), fmt(m.ref), fmt(m.kappa), errText(m.kappa, m.ref)])) : null].filter(Boolean);
+}
+/* 과정 요약: 걸린 시간, 가장 많이 굽힌 곳, 시도할수록 가까워졌는지 */
+function summary(rec) {
+  const k = rec.series.map(p => p[1]), e = rec.marks.filter(m => m.ref).map(m => P.errorPct(m.kappa, m.ref));
+  return `${Math.round(rec.series.at(-1)[0] / 1000)}초 동안 구부렸고, 곡률은 가장 클 때 ${fmt(Math.max(...k))} /m였어요.` + (e.length > 1 ? ` 오차는 처음 ${fmt(e[0])}%에서 마지막 ${fmt(e.at(-1))}%가 됐어요.` : '');
 }
 function download(name, text) { const url = URL.createObjectURL(new Blob(['\uFEFF' + text], { type: 'text/csv' })), a = el('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); }
 const sessionCsv = rec => download(`${rec.mode === 'sim' ? '연습_' : ''}곡률기록_${rec.start.slice(0, 10)}_${rec.id}.csv`, 'time_ms,kappa_per_m\n' + rec.series.map(p => p.join(',')).join('\n') + '\n');
@@ -264,7 +285,7 @@ function go(id) {
   if (session && id !== 'live' && id !== 'done') { const rec = session; session = null; if (rec.marks.length) store({ id: Date.now().toString(36), start: rec.start, act: rec.act.name, mode: rec.mode, series: rec.series, marks: rec.marks, times: rec.times ?? null }); }
   page = id; run = null; for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== id;
   for (const b of document.querySelectorAll('[data-go]')) { if (b.dataset.go === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
-  if (id === 'cal') drawCal(); if (id === 'exam') drawExam(); if (id === 'log') drawLogs();
+  if (id === 'cal') drawCal(); if (id === 'exam') drawExam(); if (id === 'log') drawLogs(); if (id === 'space') Space.show(); if (id !== 'live') view.aim(null);
   if (dev?.kind === 'sim') dev.bend(simK);
   render(); scrollTo(0, 0);
 }

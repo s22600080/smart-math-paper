@@ -14,7 +14,7 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
-      - run: node --test kit/test/core.test.mjs
+      - run: node --test kit/test/*.test.mjs
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python kit/test/browser_test.py
   firmware:

@@ -96,6 +96,46 @@ def main():
             press(g, "CSV로 받기")
         assert d.value.suggested_filename.startswith("연습_")
 
+        # 탐구 공간: 연결하지 않아도 모든 주제가 열리고, 종이를 연결하면 구부려서 움직인다
+        press(g, "탐구")
+        for i in range(g.locator("#stopics button").count()):
+            g.locator("#stopics button").nth(i).click()
+            g.wait_for_timeout(120)
+            assert g.inner_text("#ssay") and g.locator("#sfacts dd").count(), i
+            fits(g)
+        assert g.locator("#bguide").is_visible() and g.locator("#bsteps li").count() == 2
+        with g.expect_download() as d:
+            press(g, "접는 선 도면 받기 (A4)")
+        assert Path(d.value.path()).read_text("utf-8").count("<line") == 2
+        press(g, "+ 안장처럼 휘기")
+        g.wait_for_function("ssay.textContent.includes('화면에서만')")
+        assert not g.locator("#bguide").is_visible()
+        press(g, "내 모양 복사하기")
+        code = g.input_value("#btext")
+        g.fill("#btext", '[{"type":"<img>","args":[1]}]')
+        press(g, "열기")
+        assert "읽을 수 없어요" in g.inner_text("#bmsg")
+        g.fill("#btext", code)
+        press(g, "열기")
+        assert g.locator("#blist li").count() == 3
+        assert not g.locator("#spaperBox").is_visible()
+        shot(g, "3b-space")
+        press(g, "활동")
+        press(g, "종이 없이 연습하기")
+        press(g, "탐구")
+        g.locator("#stopics button").nth(1).click()
+        g.check("#spaper")
+        g.evaluate("bend.value=16;bend.dispatchEvent(new Event('input'))")
+        g.wait_for_function("sdial.value>.65&&sdial.value<.95")
+        # 화면 모양 따라 하기
+        press(g, "활동")
+        g.locator("#acts button").nth(2).click()
+        assert g.inner_text("#k") in ("?", "-")
+        press(g, "이 모양이에요")
+        g.wait_for_selector("#taskOut .big", timeout=8000)
+        assert "% 차이" in g.inner_text("#taskOut") and g.inner_text("#k") != "?"
+        shot(g, "3c-follow")
+
         # 2. 실제 보드: 보정부터 시킨다
         g = page(True, 1280, 900)
         press(g, "블루투스로 연결")

@@ -36,5 +36,12 @@ svg{display:block;width:100%;height:200px;font-size:13px}svg text{fill:var(--sub
 .cols{display:grid;gap:28px}@media(min-width:820px){.cols{grid-template-columns:1fr 1fr;gap:56px}}.cols>div{display:grid;gap:12px;align-content:start}
 .run{background:var(--band);border-radius:16px;padding:20px;display:grid;gap:12px}.run>.btns button:not(.main){background:var(--bg)}
 progress{width:100%;height:14px;accent-color:var(--blue)}
+.topics{display:flex;flex-wrap:wrap;gap:8px}.topics button{display:grid;gap:2px;text-align:left}.topics small{font-weight:400;font-size:13px;opacity:.85}.topics button[aria-pressed=true]{background:var(--blue);color:#fff}
+.sbox{display:grid;gap:20px}@media(min-width:860px){.sbox{grid-template-columns:1.35fr 1fr;gap:32px}}
+.sstage{background:var(--blue);border-radius:16px;overflow:hidden}#scv{display:block;width:100%;height:clamp(280px,46vw,460px);touch-action:none;cursor:grab}
+.sside{display:grid;gap:12px;align-content:start}.sside label,#blist label,.share label{display:grid;gap:2px;font-weight:600;font-size:15px}.sside label.check{display:flex;gap:8px;align-items:center;min-height:44px}.check input{width:20px;height:20px;min-height:0;flex:none}.ask{font-size:19px;font-weight:600}
+input[type=range]{accent-color:var(--blue)}.bendbox input{accent-color:var(--blue)}
+.sctl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}#sfacts{margin:0;display:grid;gap:6px 20px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#sfacts div{border-top:2px solid var(--line);padding-top:4px}#sfacts dt{font-size:14px;color:var(--sub)}#sfacts dd{margin:0;white-space:pre-line;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#sbuild{display:grid;gap:18px}#blist{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}#blist li{background:var(--band);border-radius:12px;padding:12px;display:grid;gap:6px;align-content:start}.bhead{display:flex;gap:6px;align-items:center}.bhead b{flex:1}.bhead button{background:var(--bg);padding:8px 12px;min-height:44px}#bsteps{margin:0;padding-left:1.4em}.share{display:grid;gap:10px;max-width:640px}
 #logs{display:grid;gap:14px}.item{border-top:2px solid var(--line);padding-top:12px;display:grid;gap:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

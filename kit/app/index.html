@@ -10,7 +10,7 @@
 <body>
 <header class="bar">
   <strong>Smart Math Paper</strong>
-  <nav aria-label="화면"><button type="button" data-go="pick">활동</button><button type="button" data-go="cal">보정</button><button type="button" data-go="exam">정확도 시험</button><button type="button" data-go="log">기록</button></nav>
+  <nav aria-label="화면"><button type="button" data-go="pick">활동</button><button type="button" data-go="space">탐구</button><button type="button" data-go="cal">보정</button><button type="button" data-go="exam">정확도 시험</button><button type="button" data-go="log">기록</button></nav>
   <p id="link" role="status"></p>
 </header>
 <p id="notice" role="alert" hidden></p>
@@ -37,6 +37,24 @@
   <div class="graph"><h2>곡률 변화</h2><svg id="chart" role="img" aria-label="시간에 따른 곡률 그래프"></svg></div>
 </section>
 
+<section id="space" class="page" hidden>
+  <h1>수학 공간</h1>
+  <p>종이로 만들 수 있는 모양부터 만들 수 없는 4차원까지 만져 봐요. 종이를 연결하면 구부려서 움직일 수 있어요.</p>
+  <div id="stopics" class="topics" role="group" aria-label="주제"></div>
+  <div class="sbox">
+    <div class="sstage"><canvas id="scv" tabindex="0" role="img" aria-label="수학 모형. 끌거나 화살표 키로 돌릴 수 있어요."></canvas></div>
+    <div class="sside"><h2 id="sname"></h2><p id="sask" class="ask"></p>
+      <label><span><span id="sdialName"></span> <b id="sdialText"></b></span><input type="range" id="sdial" min="0" max="1" step="0.005"></label>
+      <label class="check" id="spaperBox" hidden><input type="checkbox" id="spaper"> 종이를 구부려서 움직이기</label>
+      <div id="sctl" class="sctl"></div><dl id="sfacts"></dl><p id="ssay"></p><p id="snote" class="sub"></p></div>
+  </div>
+  <div id="sbuild" hidden>
+    <div class="btns" id="badd"></div><ol id="blist"></ol>
+    <div id="bguide" class="run"><h2>진짜 종이로 만들기</h2><ol id="bsteps"></ol><div class="btns"><button type="button" id="bprint">접는 선 도면 받기 (A4)</button></div></div>
+    <div class="share"><label>모양 주고받기<input id="btext" placeholder="받은 글자를 여기에 붙여 넣기"></label><div class="btns"><button type="button" id="bopen">열기</button><button type="button" id="bcopy">내 모양 복사하기</button></div><p id="bmsg" role="status"></p></div>
+  </div>
+</section>
+
 <section id="done" class="page" hidden></section>
 
 <section id="cal" class="page" hidden>
@@ -58,6 +76,6 @@
 
 <section id="log" class="page" hidden><h1>기록</h1><p class="sub">기록은 이 브라우저에만 저장돼요.</p><div id="logs"></div></section>
 </main>
-<script src="core.js"></script><script src="devices.js"></script><script src="view.js"></script><script src="app.js"></script>
+<script src="core.js"></script><script src="devices.js"></script><script src="view.js"></script><script src="models.js"></script><script src="space.js"></script><script src="app.js"></script>
 </body>
 </html>
