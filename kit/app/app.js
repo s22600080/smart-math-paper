@@ -174,7 +174,7 @@ function double() {
 }
 function follow() {
   const next = () => {
-    const goal = 5 + Math.floor(Math.random() * 25) / 2; session.hide = true; view.aim(goal);
+    const goal = 5 + Math.floor(Math.random() * 25) / 2; session.hide = true; view.aim(goal); render();
     $('taskText').textContent = '노란 점선에 맞게 구부린 다음, 그대로 잡고 눌러 주세요.'; $('taskOut').replaceChildren();
     $('taskBtns').replaceChildren(btn('이 모양이에요', async () => {
       const m = await measure(goal, `목표 반지름 ${fmt(100 / goal)} cm`); if (!m) return; const e = P.errorPct(m.kappa, goal); session.hide = false; paint();
