@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Math Paper 프리뷰</title>
+<meta name="claude:search" content="모눈종이 한 장을 화면에서 끌어 구부리면 센서 신호 세 개, 곡률, 반지름이 함께 바뀌는 수학 교구 프리뷰입니다. 원통에 감아 보거나 목표 반지름을 눈으로 맞혀 볼 수 있습니다. 파란 바탕에 흰 3D 종이가 놓인 곡률 시뮬레이터입니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1330);--ink:light-dark(#10183a,#eef1ff);--sub:light-dark(#4a5377,#b3bce0);--band:light-dark(#dfe8ff,#18214d);--blue:#2145c7;--hot:light-dark(#d43a12,#ff8462);--line:light-dark(#b9c8f5,#33407a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Gothic A1","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.15;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(26px,3.6vw,36px)}
+p{margin:0;max-width:62ch}
+.band{padding-block:clamp(32px,5vw,68px);padding-inline:max(16px,calc((100vw - 1160px)/2))}
+button{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;min-height:46px;padding:10px 16px;border-radius:10px;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #ffd23e;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--blue);color:#fff;padding-block:26px 30px}
+.hero .top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between}
+.hero .note{font-size:15px;color:#dbe4ff}
+.stage{position:relative;margin-top:8px}
+#cv{display:block;width:100%;height:clamp(290px,46vw,430px);touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 24px;margin:0}
+.read div{border-top:2px solid #ffffff66;padding-top:8px}
+.read dt{font-size:15px;color:#dbe4ff}.read dd{margin:0;font-weight:800;font-size:clamp(28px,5vw,46px);line-height:1.15;font-variant-numeric:tabular-nums}
+.ctl{display:grid;gap:16px;margin-top:18px}
+.ctl label{font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:#ffd23e;margin:0;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{background:#ffffff24;color:#fff}.pick button[aria-pressed=true]{background:#fff;color:#1b379e}
+@media(min-width:820px){.ctl{grid-template-columns:1.1fr 1fr;align-items:end;gap:32px}}
+</style>
+<header class="hero band">
+  <div class="top"><h1>종이를 구부리면 수학이 보여요</h1><p class="note">Smart Math Paper · 화면 속 시뮬레이션이에요. 실제 센서 종이는 아직 없어요.</p></div>
+  <div class="stage"><canvas id="cv" role="img" aria-label="센서 세 개가 붙은 모눈종이. 구부린 정도에 따라 모양이 바뀝니다."></canvas></div>
+  <dl class="read"><div><dt>반지름 R</dt><dd id="rR"></dd></div><div><dt>곡률 κ = 1 ÷ R</dt><dd id="rK"></dd></div></dl>
+  <div class="ctl">
+    <div><label for="bend">구부리기 (종이를 위아래로 끌어도 돼요)</label><input type="range" id="bend" min="0" max="22" step="0.1" value="10"></div>
+    <div class="pick" id="pick" role="group" aria-label="원통에 대 보기"></div>
+  </div>
+</header>
+
+<style>
+.sig{background:var(--band)}
+.sig .rows{display:grid;gap:12px;margin:22px 0 20px}
+.sig .row{display:grid;grid-template-columns:86px 1fr 62px;gap:12px;align-items:center;font-variant-numeric:tabular-nums}
+.bar{height:26px;background:var(--bg);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hot);width:0}
+.row b{text-align:right}
+.est{font-size:20px;font-weight:600}
+.two{display:grid;gap:28px}@media(min-width:820px){.two{grid-template-columns:1fr 1fr;gap:56px}}
+.two p+p{margin-top:12px}
+</style>
+<section class="sig band"><div class="two">
+  <div><h2>센서 세 개가 굽은 정도를 재요</h2>
+    <div class="rows" id="rows"></div>
+    <p class="est" id="est" role="status" aria-live="off"></p></div>
+  <div><p>종이가 굽을수록 센서 숫자가 커져요. 세 값을 평균 내고, 평평할 때의 값을 빼서 곡률로 바꿔요.</p>
+    <p>진짜 센서는 가만히 있어도 숫자가 조금씩 흔들려요. 그래서 여기에도 흔들림을 넣었고, 추정한 반지름이 실제와 조금 달라요.</p>
+    <p>목표는 평균 오차 10% 이하, 화면이 따라오는 시간 0.1초 미만이에요. 아직 재 보지 않은 제안값이에요.</p></div>
+</div></section>
+
+<style>
+.game .box{margin-top:20px;display:grid;gap:18px}
+.goal{font-size:clamp(24px,4vw,34px);font-weight:800;line-height:1.25}
+.game button{background:var(--blue);color:#fff}.game button.alt{background:var(--band);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+#out{font-weight:600;min-height:1.65em}
+.kbars{display:grid;gap:10px;margin-top:20px}
+.kbars div{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center}
+.kbars span{display:block;background:var(--blue);color:#fff;border-radius:5px;padding:5px 8px;font-size:15px;font-weight:600;white-space:nowrap}
+</style>
+<section class="game band"><div class="two">
+  <div><h2>눈으로 맞혀 보세요</h2><div class="box">
+    <p class="goal" id="goal">숫자를 가리고, 반지름만 듣고 구부려 보는 놀이예요.</p>
+    <div class="btns"><button type="button" id="play">시작하기</button><button type="button" id="check" hidden>이만큼이에요</button><button type="button" class="alt" id="quit" hidden>그만하기</button></div>
+    <p id="out" role="status"></p></div></div>
+  <div><h2>작은 원일수록 많이 굽어요</h2><div class="kbars" id="kbars"></div>
+    <p style="margin-top:16px;color:var(--sub)">막대는 곡률이에요. 반지름이 절반이 되면 곡률은 두 배가 돼요.</p></div>
+</div></section>
+
+<style>
+.flow{background:var(--blue);color:#fff}
+.flow ol{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:0}
+.flow li{border-top:2px solid #ffffff66;padding:14px 0 18px}
+.flow li b{display:block;font-size:20px;font-weight:800}
+@media(min-width:820px){.flow ol{grid-template-columns:repeat(4,1fr);gap:28px}}
+.end .two{align-items:start}
+.end ul{margin:14px 0 0;padding-left:1.2em}.end li{margin-bottom:6px}
+</style>
+<section class="flow band"><h2>진짜로 만들면 이렇게 이어져요</h2><ol>
+  <li><b>종이</b>얇은 필름에 굽힘 센서 세 개를 붙여요.</li>
+  <li><b>작은 보드</b>ESP32가 센서를 읽고, 평평한 상태를 0으로 맞춰요.</li>
+  <li><b>블루투스</b>선 없이 휴대폰이나 노트북으로 보내요.</li>
+  <li><b>화면</b>지금 보신 것처럼 3D 종이와 숫자가 따라 움직여요.</li></ol></section>
+<section class="end band"><div class="two">
+  <div><h2>지금 되는 것</h2><ul><li>한 방향으로 부드럽게 굽힌 모양을 3D로 보기</li><li>반지름과 곡률이 함께 바뀌는 것 보기</li><li>반지름 5, 10, 15, 20 cm 원통과 비교하기</li></ul></div>
+  <div><h2>아직 안 되는 것</h2><ul><li>진짜 종이와 연결하기 (시제품이 없어요)</li><li>날카롭게 접은 선 알아보기</li><li>비틀거나 두 방향으로 굽힌 모양 알아보기</li></ul></div>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),RAD=[20,15,10,5];
+const L=.2,W=.14,ZERO=400,GAIN=150,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let k=10,yaw=-.55,tube=true,goal=0,hide=false,noise=[4,-9,7],anim=0,drag=null;
+const cm=k=>k<.5?'평평해요':(100/k).toFixed(1)+' cm';
+
+$('pick').innerHTML='<button type="button" data-r="0">평평하게</button>'+[...RAD].reverse().map(r=>`<button type="button" data-r="${r}">${r} cm 원통</button>`).join('');
+$('rows').innerHTML=['왼쪽','가운데','오른쪽'].map(n=>`<div class="row"><span>${n}</span><span class="bar"><i></i></span><b></b></div>`).join('');
+$('kbars').innerHTML=RAD.map(r=>`<div>${r} cm<span style="width:${100/r*5}%">${(100/r).toFixed(1)}</span></div>`).join('');
+const bars=[...document.querySelectorAll('.bar i')],nums=[...document.querySelectorAll('.row b')],picks=[...$('pick').children];
+
+// 종이는 늘어나지 않는다: 길이 L을 지키며 반지름 1/k인 원호가 된다
+const at=(u,v,k)=>{const s=(u-.5)*L,y=(v-.5)*W;return k<.01?[s,y,0]:[Math.sin(k*s)/k,y,-(1-Math.cos(k*s))/k]};
+let w=0,h=0,mid=0,sc=1;
+const pitch=.62;
+function proj(p){
+  const x=p[0],y=p[1],z=p[2]-mid,cy=Math.cos(yaw),sy=Math.sin(yaw),X=x*cy-y*sy,Y=x*sy+y*cy,cp=Math.cos(pitch),sp=Math.sin(pitch),d=Y*cp-z*sp,f=1/(1+d*1.1);
+  return [w/2+X*sc*f,h*.5-(Y*sp+z*cp)*sc*f,d];
+}
+function path(a){c.beginPath();a.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]))}
+function draw(){
+  const dpr=Math.min(devicePixelRatio||1,2),b=cv.getBoundingClientRect();w=b.width;h=b.height;
+  if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr)}if(cv.height!==Math.round(h*dpr))cv.height=Math.round(h*dpr);
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  let low=0;for(let i=0;i<=20;i++)low=Math.min(low,at(i/20,0,k)[2]);
+  mid=low/2;sc=Math.min(w/.25,h/.23);
+  // 바닥 그림자
+  const base=low-.012,sh=[];for(let i=0;i<=30;i++)sh.push(proj([at(i/30,0,k)[0]+.012,-W/2-.01,base]));for(let i=30;i>=0;i--)sh.push(proj([at(i/30,1,k)[0]+.012,W/2-.01,base]));
+  path(sh);c.fillStyle='#17339c';c.fill();
+  // 비교할 원통
+  if(tube&&k>1&&!hide){const R=1/k-.001,ring=y=>Array.from({length:61},(_,i)=>{const a=i/60*2*Math.PI;return proj([Math.sin(a)*R,y,-1/k+Math.cos(a)*R])});
+    c.save();c.lineWidth=2;c.strokeStyle='#9db4ff';c.setLineDash([5,6]);path(ring(-W/2-.012));c.stroke();path(ring(W/2+.012));c.stroke();c.restore()}
+  const N=48,M=14,q=[];
+  for(let i=0;i<N;i++){const th=k*((i+.5)/N-.5)*L,nx=Math.sin(th),nz=Math.cos(th);
+    const p=[at(i/N,0,k),at((i+1)/N,0,k),at((i+1)/N,1,k),at(i/N,1,k)].map(proj);
+    // 앞면(위)이 보이는지: 화면에서 도는 방향으로 안다
+    const face=(p[1][0]-p[0][0])*(p[3][1]-p[0][1])-(p[1][1]-p[0][1])*(p[3][0]-p[0][0])<0;
+    const lit=Math.max(0,nx*-.45+nz*.89),v=face?.72+.28*lit:.56+.12*(1-lit);
+    q.push({i,p,face,v,z:(p[0][2]+p[1][2]+p[2][2]+p[3][2])/4})}
+  q.sort((a,b)=>b.z-a.z);
+  for(const {i,p,face,v} of q){
+    const col=`rgb(${255*v|0},${255*v|0},${Math.min(255,262*v+4)|0})`;path(p);c.closePath();c.fillStyle=col;c.fill();c.strokeStyle=col;c.lineWidth=1;c.stroke();
+    if(!face)continue;
+    c.strokeStyle='#7fa0f2';c.lineWidth=1;
+    for(let j=0;j<=M;j++){path([proj(at(i/N,j/M,k)),proj(at((i+1)/N,j/M,k))]);c.globalAlpha=j%7?.4:.9;c.stroke()}
+    if(i%2===0){path([p[0],p[3]]);c.globalAlpha=i%12?.35:.9;c.stroke()}
+    c.globalAlpha=1;
+    [.2,.5,.8].forEach(u=>{const s=Math.abs((i+.5)/N-u);if(s>.056)return;
+      path([proj(at(i/N,.38,k)),proj(at((i+1)/N,.38,k)),proj(at((i+1)/N,.62,k)),proj(at(i/N,.62,k))]);c.closePath();c.fillStyle='#ff6a3d';c.fill();c.strokeStyle='#ff6a3d';c.stroke();
+      [.44,.5,.56].forEach(y=>{path([proj(at(i/N,y,k)),proj(at((i+1)/N,y,k))]);c.strokeStyle='#7d2408';c.lineWidth=1.5;c.stroke()})});
+  }
+  // 반지름 선: 원통 앞쪽 둥근 면의 중심에서 종이 꼭대기까지
+  if(k>1&&!hide){const o=proj([0,-W/2-.012,-1/k]),t=proj([0,-W/2-.012,0]);
+    if(o[1]<h-12){path([o,t]);c.strokeStyle='#ffd23e';c.lineWidth=3;c.stroke();c.beginPath();c.arc(o[0],o[1],5,0,7);c.fillStyle='#ffd23e';c.fill();
+    c.font='800 18px "Gothic A1",sans-serif';c.fillText('R',o[0]+10,(o[1]+t[1])/2+6)}}
+}
+function show(){
+  const s=noise.map(n=>Math.round(ZERO+GAIN*k+n)),est=Math.max(0,((s[0]+s[1]+s[2])/3-ZERO)/GAIN);
+  $('rR').textContent=hide?'?':cm(k);$('rK').textContent=hide?'?':k.toFixed(1)+' /m';
+  bars.forEach((b,i)=>b.style.width=(hide?0:s[i]/4095*100)+'%');nums.forEach((b,i)=>b.textContent=hide?'?':s[i]);
+  $('est').textContent=hide?'놀이하는 동안 숫자를 가렸어요.':est<.5?'센서 추정: 평평해요':`센서 추정: 반지름 ${(100/est).toFixed(1)} cm`;
+  $('bend').value=k;$('bend').setAttribute('aria-valuetext',hide?'가려짐':'반지름 '+cm(k));
+  picks.forEach(b=>b.setAttribute('aria-pressed',!hide&&Math.abs(k-(+b.dataset.r?100/b.dataset.r:0))<.06));
+  draw();
+}
+function go(to){cancelAnimationFrame(anim);if(still){k=to;return show()}const a=k,t0=performance.now();
+  const f=t=>{const p=Math.min(1,(t-t0)/600),e=1-(1-p)**3;k=a+(to-a)*e;show();if(p<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
+const set=v=>{cancelAnimationFrame(anim);k=Math.min(22,Math.max(0,v));show()};
+$('bend').oninput=e=>set(+e.target.value);
+$('pick').onclick=e=>{const r=e.target.dataset.r;if(r!==undefined&&!hide)go(+r?100/r:0)};
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;yaw=Math.max(-1.15,Math.min(1.15,yaw+(e.clientX-drag[0])*.006));set(k+(e.clientY-drag[1])*.08);drag=[e.clientX,e.clientY]};
+cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+
+function round(){let g;do g=5+Math.floor(Math.random()*16);while(g===goal);goal=g;hide=true;
+  $('goal').textContent=`반지름 ${goal} cm가 되게 구부려 보세요.`;$('out').textContent='위의 종이나 막대를 움직이면 돼요. 종이의 길이는 20 cm예요.';
+  $('play').hidden=true;$('check').hidden=$('quit').hidden=false;picks.forEach(b=>b.disabled=true);k=0;show();
+  cv.scrollIntoView({behavior:still?'auto':'smooth',block:'start'})}
+$('play').onclick=round;
+$('check').onclick=()=>{
+  if(k<.5){$('out').textContent='아직 평평해요. 조금 구부린 뒤 눌러 주세요.';return}
+  const r=100/k,e=Math.abs(r-goal)/goal*100;stop();show();
+  $('goal').textContent=e<=10?'거의 딱 맞았어요!':e<=25?'꽤 가까워요.':r>goal?'조금 더 구부려야 해요.':'조금 덜 구부려야 해요.';
+  $('out').textContent=`목표는 ${goal} cm, 만든 것은 ${r.toFixed(1)} cm예요. ${e.toFixed(0)}% 차이가 나요.`;$('play').textContent='한 번 더'};
+function stop(){hide=false;$('play').hidden=false;$('check').hidden=$('quit').hidden=true;picks.forEach(b=>b.disabled=false)}
+$('quit').onclick=()=>{stop();$('goal').textContent='언제든 다시 해 보세요.';$('out').textContent='';show()};
+
+const ro=new ResizeObserver(draw);ro.observe(cv);
+if(!still)setInterval(()=>{if(!document.hidden&&!hide){noise=noise.map(()=>Math.round((Math.random()*2-1)*35));show()}},700);
+show();document.fonts?.ready.then(draw);
+}
+</script>
+</body>
+</html>

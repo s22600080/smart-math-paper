@@ -25,6 +25,7 @@
 | 경로 | 내용 |
 |---|---|
 | [tools/curvature-viewer/index.html](tools/curvature-viewer/index.html) | 센서 값 3개 → 곡률 → 3D 종이 모양 뷰어. 시뮬레이션·수동 입력 전용이며 하드웨어와 연결되어 있지 않습니다. 화면의 보정값은 예시값입니다. 파일을 브라우저로 열면 실행됩니다. |
+| [tools/preview/index.html](tools/preview/index.html) | 처음 보는 사람을 위한 소개용 프리뷰. 화면 속 종이를 끌어 구부리면 센서 신호, 곡률, 반지름이 함께 바뀝니다. 목표 반지름을 맞히는 놀이도 있습니다. 시뮬레이션이며 하드웨어와 연결되어 있지 않습니다. |
 
 ## 로드맵 (요약)
 
