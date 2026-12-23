@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Math Paper 측정</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <strong>Smart Math Paper</strong>
+  <nav aria-label="화면"><button type="button" data-go="pick">활동</button><button type="button" data-go="cal">보정</button><button type="button" data-go="exam">정확도 시험</button><button type="button" data-go="log">기록</button></nav>
+  <p id="link" role="status"></p>
+</header>
+<p id="notice" role="alert" hidden></p>
+
+<main>
+<section id="pick" class="page">
+  <h1>오늘은 무엇을 해 볼까요?</h1>
+  <div id="connect" class="connect">
+    <div><h2>1. 종이를 연결해요</h2><p id="connectText">보드에 전원을 켜고 눌러 주세요.</p></div>
+    <div class="btns"><button type="button" class="main" id="ble">블루투스로 연결</button><button type="button" id="usb">USB로 연결</button><button type="button" id="sim">종이 없이 연습하기</button><button type="button" id="cut" hidden>연결 끊기</button></div>
+  </div>
+  <h2>2. 활동을 골라요</h2>
+  <div id="acts" class="acts"></div>
+</section>
+
+<section id="live" class="page" hidden>
+  <div class="stage">
+    <div class="sensors" id="sensors" aria-label="센서값"></div>
+    <div class="paper"><canvas id="cv" tabindex="0" role="img" aria-label="구부러진 종이의 3D 모습"></canvas><p id="state" role="status"></p></div>
+    <dl class="math"><div><dt>곡률 κ</dt><dd id="k"></dd><dd class="small" id="kcm"></dd></div><div><dt>반지름 R</dt><dd id="r"></dd></div><div><dt>가우스 곡률 K</dt><dd id="gauss"></dd><dd class="small">종이는 늘어나지 않아서, 한 방향으로 굽혀도 K는 0이에요.</dd></div></dl>
+  </div>
+  <div id="bendbox" class="bendbox" hidden><label for="bend">가상 종이 구부리기</label><input type="range" id="bend" min="0" max="24" step="0.05" value="0"></div>
+  <div class="task"><h1 id="taskTitle"></h1><p id="taskText"></p><div id="taskForm" class="form"></div><div class="btns" id="taskBtns"></div><div id="taskOut" role="status"></div></div>
+  <div class="graph"><h2>곡률 변화</h2><svg id="chart" role="img" aria-label="시간에 따른 곡률 그래프"></svg></div>
+</section>
+
+<section id="done" class="page" hidden></section>
+
+<section id="cal" class="page" hidden>
+  <h1>보정하기</h1>
+  <p>센서마다 값이 조금씩 달라요. 크기를 아는 원통에 대 보면서 센서값을 곡률로 바꾸는 표를 만들어요.</p>
+  <div class="cols"><div><h2>센서 확인</h2><div class="sensors plain" id="calSensors"></div><p id="calState"></p>
+    <div class="btns"><button type="button" id="tare">영점만 다시 잡기</button></div><p class="sub">수업을 시작할 때 종이를 평평하게 놓고 누르면 돼요.</p></div>
+  <div><h2>원통 크기</h2><p class="sub">표시된 크기가 아니라 자로 잰 반지름을 적어 주세요.</p><div class="form" id="sizes"></div></div></div>
+  <div class="run" id="calRun"></div>
+</section>
+
+<section id="exam" class="page" hidden>
+  <h1>정확도 시험</h1>
+  <p>보정에 쓰지 않은 새 측정으로 오차를 확인해요. 통과 기준은 재기 전에 정해 두었어요. 평균 오차 10% 이하, 평면 오차 0.5 /m 이하예요.</p>
+  <div class="run" id="examRun"></div>
+  <div id="examOut"></div>
+  <h2>전송 시간</h2><p id="rtt"></p>
+</section>
+
+<section id="log" class="page" hidden><h1>기록</h1><p class="sub">기록은 이 브라우저에만 저장돼요.</p><div id="logs"></div></section>
+</main>
+<script src="core.js"></script><script src="devices.js"></script><script src="view.js"></script><script src="app.js"></script>
+</body>
+</html>
