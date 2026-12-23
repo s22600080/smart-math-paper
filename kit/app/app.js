@@ -23,8 +23,8 @@ const refK = r => P.kappaOf(r ? +sizes[r] : 0, +sizes.t);
 /* ---------- 연결 ---------- */
 const events = {
   sample(s) {
-    const t = performance.now(), a = smooth && t - lastAt < STALE ? 1 - Math.exp(-(t - lastAt) / SMOOTH) : 1;
-    smooth = s.mv.map((v, i) => a === 1 || P.broken(v) || P.broken(smooth[i]) ? v : smooth[i] + a * (v - smooth[i]));
+    const t = performance.now(), a = smooth && t - lastAt < STALE && !smooth.some(P.broken) ? 1 - Math.exp(-(t - lastAt) / SMOOTH) : 1;
+    smooth = s.mv.map((v, i) => a === 1 || P.broken(v) ? v : smooth[i] + a * (v - smooth[i]));
     last = s; lastAt = t; collect?.push(s.mv);
     now = cal ? P.estimate(cal, smooth) : null;
     if (session && now?.state === 'ok' && t - session.tick >= 100 && session.series.length < 9000) { session.tick = t; session.series.push([Math.round(t - session.t0), +now.kappa.toFixed(2)]); session.dirty = true; }
