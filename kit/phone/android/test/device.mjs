@@ -75,7 +75,7 @@ await check('앱과 웹을 열쇠로 잇는다', async () => {
     if (m === 'OPTIONS') return say(r, 204, {}); if (m === 'POST') { kept = { blob: b.blob, rev: 1 }; return say(r, 201, { rev: 1 }); } if (!kept) return say(r, 404, {});
     if (m === 'GET') return say(r, 200, kept); if (m === 'PUT') { kept = { blob: b.blob, rev: kept.rev + 1 }; return say(r, 200, { rev: kept.rev }); } kept = null; return say(r, 200, { ok: true }); });
   await page.locator('[data-tab=mine]').click(); await wait(500); await page.locator('.link button:has-text("열쇠 만들고 켜기")').click(); await until('열쇠', () => page.locator('.link textarea').count()); await page.locator('.link').scrollIntoViewIfNeeded(); await wait(500); shot('09b-link');
-  await page.locator('#mine select').selectOption('1'); await until('올림', () => kept.rev > 1); await page.locator('.link button:has-text("끄기")').click(); await page.locator('.link button:has-text("정말 끌까요?")').click(); await until('지움', () => kept === null); await page.unroute('**/api/v1/vault');
+  await page.locator('#mine select').selectOption('2'); await until('올림', () => kept.rev > 1); await page.locator('#mine select').selectOption('1'); await page.locator('.link button:has-text("끄기")').click(); await page.locator('.link button:has-text("정말 끌까요?")').click(); await until('지움', () => kept === null); await page.unroute('**/api/v1/vault');
 });
 await check('뒤로 가기는 오늘 화면을 거쳐 나간다', async () => {
   sh('input keyevent BACK'); await until('오늘', () => page.evaluate(() => !document.querySelector('#today').hidden)); if (!mine()) throw new Error('너무 일찍 나갔다'); sh('input keyevent BACK'); await until('나감', () => !mine()); await reopen();
