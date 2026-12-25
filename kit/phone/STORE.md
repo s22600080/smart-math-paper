@@ -29,7 +29,7 @@
 ## 양식 답안
 | 질문 | 답 |
 |---|---|
-| 개인정보처리방침 | 공개 주소가 필요하다. `kit/phone/privacy.html`을 웹에 올린 주소를 넣는다. |
+| 개인정보처리방침 | https://s22600080.github.io/smart-math-paper/kit/phone/privacy.html |
 | 데이터 수집·공유 | 없음 |
 | 광고 | 없음 |
 | 앱 액세스 | 로그인 없음 |
