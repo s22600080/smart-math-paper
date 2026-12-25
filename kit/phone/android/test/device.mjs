@@ -67,6 +67,16 @@ await check('만든 모양의 접는 선 도면을 저장한다', async () => {
   await page.locator('[data-tab=make]').click(); await wait(700); shot('09-make'); await page.locator('#bprint').click(); await until('저장 화면', () => /documentsui/i.test(focus())); await wait(1500); tapText('text="SAVE"');
   await until('파일', () => sh('cat /sdcard/Download/*.svg /sdcard/Documents/*.svg 2>/dev/null; true').includes('297mm')); await until('앱', mine);
 });
+await check('앱과 웹을 열쇠로 잇는다', async () => {
+  // 진짜 서버 대신 같은 규칙으로 답하는 것을 둔다
+  let kept = null; const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
+  const say = (r, status, body) => r.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/api/v1/vault', (r) => { const m = r.request().method(), b = r.request().postData() ? JSON.parse(r.request().postData()) : null;
+    if (m === 'OPTIONS') return say(r, 204, {}); if (m === 'POST') { kept = { blob: b.blob, rev: 1 }; return say(r, 201, { rev: 1 }); } if (!kept) return say(r, 404, {});
+    if (m === 'GET') return say(r, 200, kept); if (m === 'PUT') { kept = { blob: b.blob, rev: kept.rev + 1 }; return say(r, 200, { rev: kept.rev }); } kept = null; return say(r, 200, { ok: true }); });
+  await page.locator('[data-tab=mine]').click(); await wait(500); await page.locator('.link button:has-text("열쇠 만들고 켜기")').click(); await until('열쇠', () => page.locator('.link textarea').count()); await page.locator('.link').scrollIntoViewIfNeeded(); await wait(500); shot('09b-link');
+  await page.locator('#mine select').selectOption('2'); await until('올림', () => kept.rev > 1); await page.locator('#mine select').selectOption('1'); await page.locator('.link button:has-text("끄기")').click(); await page.locator('.link button:has-text("정말 끌까요?")').click(); await until('지움', () => kept === null); await page.unroute('**/api/v1/vault');
+});
 await check('뒤로 가기는 오늘 화면을 거쳐 나간다', async () => {
   sh('input keyevent BACK'); await until('오늘', () => page.evaluate(() => !document.querySelector('#today').hidden)); if (!mine()) throw new Error('너무 일찍 나갔다'); sh('input keyevent BACK'); await until('나감', () => !mine()); await reopen();
 });

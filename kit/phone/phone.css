@@ -23,3 +23,5 @@ body{padding-bottom:76px;font-size:16.5px}
 .cal .s0,.cal .s1,.cal .s2{background:light-dark(#9db4ff,#2f4399)}.cal .s3,.cal .s4{background:light-dark(#5475e8,#5570d6);color:#fff}.cal .s5{background:light-dark(#2145c7,#9db4ff);color:light-dark(#fff,#0d1330);font-weight:800}
 .form .check{display:flex;gap:10px;align-items:center;min-height:46px}
 #toast{position:fixed;inset:auto 14px 88px;z-index:9;background:#ffd23e;color:#241c00;border-radius:14px;padding:14px 18px;font-weight:600;max-width:none;box-shadow:0 6px 24px #0005}
+
+.link .row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.link input,.link textarea{width:100%;box-sizing:border-box;font:600 16px/1.5 ui-monospace,monospace;padding:12px;text-transform:uppercase}

@@ -4,7 +4,7 @@ from pathlib import Path
 HERE = Path(__file__).parent; APP = HERE.parent / 'app'; SITE = HERE / 'android/site'
 shutil.rmtree(SITE, ignore_errors=True); (SITE / 'fonts').mkdir(parents=True)
 for f in ('core.js', 'view.js', 'models.js', 'space.js', 'style.css'): shutil.copy(APP / f, SITE)
-for f in ('index.html', 'phone.js', 'quiz.js', 'phone.css', 'privacy.html', 'keep.js'): shutil.copy(HERE / f, SITE)
+for f in ('index.html', 'phone.js', 'quiz.js', 'phone.css', 'privacy.html', 'keep.js', 'link.js'): shutil.copy(HERE / f, SITE)
 # light-dark()는 Chrome 123부터라서, 오래된 WebView도 알아듣는 변수로 바꾼다
 def plain(text):
     pairs = []

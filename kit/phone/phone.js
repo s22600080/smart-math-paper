@@ -1,6 +1,7 @@
-// 폰 앱의 화면. 3D 만지기는 space.js, 문제와 과제는 quiz.js가 맡는다. 기록은 이 폰에만 둔다.
+// 폰 앱의 화면. 3D 만지기는 space.js, 문제와 과제는 quiz.js가 맡는다. 기록은 이 기기에 두고, 켠 사람만 link.js로 잇는다.
 {
 'use strict';
+const SITE = 'smart-math-paper.vercel.app';
 const Q = globalThis.Quiz, P = globalThis.Paper, M = globalThis.Models, S = globalThis.Space, A = globalThis.PaperApp, $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false)); return e; };
 const fill = (box, ...kids) => box.replaceChildren(...kids.flat().filter(x => x !== null && x !== undefined && x !== false));
@@ -8,7 +9,20 @@ const btn = (text, onclick, cls = '') => el('button', { type: 'button', textCont
 const today = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
 const load = () => { try { return JSON.parse(localStorage.getItem('paper')) ?? {}; } catch { return {}; } };
 let me = { level: null, days: {}, goals: [], now: null, ...load() };
-const save = () => { try { localStorage.setItem('paper', JSON.stringify(me)); } catch { toast('저장하지 못했어요. 저장 공간을 확인해 주세요.'); } };
+/* 앱과 웹 잇기: 날마다, 과제마다, 만든 모양이 한 칸씩. 풀던 문제는 기기마다 따로 둔다 */
+const blocks = () => { try { return JSON.parse(localStorage.getItem('smp.blocks')) ?? undefined; } catch { return undefined; } };
+const link = globalThis.Link({ app: 'paper',
+  get: () => ({ ...Object.fromEntries(Object.entries(me.days).map(([d, n]) => ['d:' + d, n])), ...Object.fromEntries(me.goals.map(g => ['g:' + g, 1])), ...(me.level === null ? {} : { level: me.level }), ...(blocks() ? { blocks: blocks() } : {}) }),
+  put: c => {
+    for (const [k, v] of Object.entries(c)) {
+      const id = k.slice(2);
+      if (k === 'level') { if (Q.LEVELS[v]) me.level = v; } else if (k === 'blocks') { if (v === undefined) localStorage.removeItem('smp.blocks'); else if (Array.isArray(v)) localStorage.setItem('smp.blocks', JSON.stringify(v)); }
+      else if (k.startsWith('d:')) { if (v === undefined) delete me.days[id]; else if (/^\d{4}-\d\d-\d\d$/.test(id) && v >= 0 && v <= 5) me.days[id] = v; }
+      else if (k.startsWith('g:')) { me.goals = me.goals.filter(g => g !== id); if (v !== undefined && Q.GOALS.some(g => g.id === id)) me.goals.push(id); }
+    }
+    save(); tell(); if (page === 'mine') mine(); else if (page === 'today' && !me.now?.open) home();
+  }, merge: (k, a, b) => k.startsWith('d:') ? Math.max(a, b) : a });
+const save = () => { link.touch(); try { localStorage.setItem('paper', JSON.stringify(me)); } catch { toast('저장하지 못했어요. 저장 공간을 확인해 주세요.'); } };
 /* 받침이 있으면 이에요, 없으면 예요 */
 const ends = w => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 ? ((c - 0xac00) % 28 ? '이에요' : '예요') : /[013678]$/.test(w) ? '이에요' : '예요'); };
 let timer; const toast = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(timer); timer = setTimeout(() => { $('toast').hidden = true; }, 3200); };
@@ -64,7 +78,7 @@ function result(box, set, run) {
 /* ---------- 만지기, 만들기, 도전 과제 ---------- */
 let topic = 'fold'; const seen = new Set();
 S.watch = (id, t, v, m, b) => {
-  topic = id; let won = null;
+  topic = id; let won = null; if (id === 'blocks') link.touch();
   for (const g of Q.GOALS) if (g.topic === id && !me.goals.includes(g.id) && g.ok(t, v, m, b, seen)) { me.goals.push(g.id); won = g; }
   if (won) { save(); toast(`도전 성공! ${won.text}`); A?.buzz?.(); }
   if (won || $('goals').dataset.id !== id) goals();
@@ -84,8 +98,10 @@ function mine() {
   fill($('mine'), el('h1', { textContent: '내 기록' }), el('dl', { className: 'nums' }, [['이어서', `${run}일`], ['푼 날', `${days.length}일`], ['도전 과제', `${me.goals.length}/${Q.GOALS.length}`]].map(([a, b]) => el('div', {}, el('dt', { textContent: a }), el('dd', { textContent: b })))), cal,
     el('h2', { textContent: '설정' }), el('div', { className: 'form' }, el('label', {}, '문제 단계', level), rem && el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: rem.on, onchange: e => A.setReminder(e.target.checked, rem.hour, rem.minute) }), '하루 한 번 알림'), rem && el('label', {}, '알림 시각', el('input', { type: 'time', value: `${String(rem.hour).padStart(2, '0')}:${String(rem.minute).padStart(2, '0')}`, onchange: e => { const [h, m] = e.target.value.split(':').map(Number); if (h >= 0) A.setReminder(JSON.parse(A.reminder()).on, h, m); } }))),
     rem?.blocked && el('p', { className: 'bad', textContent: '휴대폰 설정에서 이 앱의 알림이 꺼져 있어요.' }),
-    el('p', { className: 'sub', textContent: '기록은 이 폰 안에만 있어요. 이 앱은 인터넷을 쓰지 않아요.' }), el('div', { className: 'btns' }, btn('개인정보 처리방침', () => { location.href = 'privacy.html'; }), btn('기록 모두 지우기', e => { const b = e.currentTarget; if (b.dataset.sure) { me = { level: me.level, days: {}, goals: [], now: null }; save(); localStorage.removeItem('smp.blocks'); tell(); mine(); toast('지웠어요.'); } else { b.dataset.sure = 1; b.textContent = '정말 지울까요?'; } })));
+    linkBox(), el('p', { className: 'sub where', textContent: link.key() ? '기록은 이 기기와, 열쇠로 이은 기기에 있어요.' : '기록은 이 기기 안에만 있어요. 잇기를 켜기 전에는 밖으로 보내지 않아요.' }), el('div', { className: 'btns' }, btn('개인정보 처리방침', () => { location.href = 'privacy.html'; }), btn('기록 모두 지우기', e => { const b = e.currentTarget; if (b.dataset.sure) { me = { level: me.level, days: {}, goals: [], now: null }; save(); localStorage.removeItem('smp.blocks'); tell(); mine(); toast('지웠어요.'); } else { b.dataset.sure = 1; b.textContent = '정말 지울까요?'; } })));
 }
+function linkBox() { const b = el('section', { className: 'link' }); globalThis.linkPanel(b, link, { site: SITE, what: '기록이' }); return b; }
+addEventListener('link', () => { const b = document.querySelector('.link'); if (b && !b.contains(document.activeElement)) globalThis.linkPanel(b, link, { site: SITE, what: '기록이' }); const w = document.querySelector('.where'); if (w) w.textContent = link.key() ? '기록은 이 기기와, 열쇠로 이은 기기에 있어요.' : '기록은 이 기기 안에만 있어요. 잇기를 켜기 전에는 밖으로 보내지 않아요.'; });
 addEventListener('paper:reminder', () => { if (page === 'mine') mine(); });
 const tell = () => A?.done?.(me.days[today()] === undefined ? '' : today());
 
