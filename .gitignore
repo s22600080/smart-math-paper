@@ -1,3 +1,11 @@
 build/
 __pycache__/
 node_modules/
+kit/phone/android/site/
+kit/phone/android/build/
+kit/phone/android/.gradle/
+kit/phone/fonts/node_modules/
+kit/phone/fonts/package-lock.json
+*.jks
+*.keystore
+__pycache__/

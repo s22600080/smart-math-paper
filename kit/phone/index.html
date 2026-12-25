@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>종이 수학</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone.css">
+</head>
+<body>
+<main>
+<section id="today" class="page"></section>
+<section id="explore" class="page" hidden>
+  <h1 id="spaceTitle">만져 보기</h1>
+  <div id="stopics" class="topics" role="group" aria-label="주제"></div>
+  <div class="sbox">
+    <div class="sstage"><canvas id="scv" tabindex="0" role="img" aria-label="수학 모형. 끌거나 화살표 키로 돌릴 수 있어요."></canvas></div>
+    <div class="sside"><h2 id="sname"></h2><p id="sask" class="ask"></p>
+      <label><span><span id="sdialName"></span> <b id="sdialText"></b></span><input type="range" id="sdial" min="0" max="1" step="0.005"></label>
+      <label class="check" id="spaperBox" hidden><input type="checkbox" id="spaper"></label>
+      <div id="sctl" class="sctl"></div><dl id="sfacts"></dl><p id="ssay" aria-live="polite"></p></div>
+  </div>
+  <div id="sbuild" hidden>
+    <div class="btns" id="badd"></div><ol id="blist"></ol>
+    <div id="bguide" class="run"><h2>진짜 종이로 만들기</h2><ol id="bsteps"></ol><div class="btns"><button type="button" id="bprint">접는 선 도면 저장 (A4)</button></div></div>
+    <div class="share"><label>받은 모양 열기<input id="btext" placeholder="받은 글자를 여기에 붙여 넣기"></label><div class="btns"><button type="button" id="bopen">열기</button><button type="button" id="bcopy">내 모양 보내기</button></div><p id="bmsg" role="status"></p></div>
+  </div>
+  <div id="goals" class="goals"></div>
+  <p id="snote" class="sub"></p>
+</section>
+<section id="mine" class="page" hidden></section>
+</main>
+<nav class="tabs" aria-label="화면"><button type="button" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>오늘</button><button type="button" data-tab="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c4-9 14-9 18 0l-3 4c-3-6-9-6-12 0z"/></svg>만지기</button><button type="button" data-tab="make"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11zM4 9l8 5 8-5M12 14v6"/></svg>만들기</button><button type="button" data-tab="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-5M12 19V5M19 19v-9"/></svg>기록</button></nav>
+<p id="toast" role="status" hidden></p>
+<script src="core.js"></script><script src="view.js"></script><script src="models.js"></script><script src="space.js"></script><script src="quiz.js"></script><script src="phone.js"></script>
+</body>
+</html>

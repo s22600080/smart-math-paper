@@ -87,6 +87,7 @@ function refresh() {
   $('sdial').value = dial; $('sdialText').textContent = topic.dial[2](dial);
   const f = topic.facts(dial, values, model.surf, model), say = f.pop();
   $('sfacts').replaceChildren(...f.map(([a, b]) => el('div', {}, el('dt', { textContent: a }), el('dd', { textContent: b })))); $('ssay').textContent = say[1];
+  globalThis.Space?.watch?.(topic.id, dial, values, model, blocks);
 }
 function open(t) {
   topic = t; dial = t.dial[1]; yaw = t.flat ? 0 : -0.6; pitch = 0.6;
@@ -127,6 +128,8 @@ $('bopen').onclick = () => { const b = M.readBlocks($('btext').value); if (!b) {
 
 /* 측정 화면이 새 곡률을 알려 줄 때마다 부른다. 값이 없으면 null */
 globalThis.Space = {
+  open(id) { seen = true; open(TOPICS.find(x => x.id === id) ?? TOPICS[0]); },
+  topics: TOPICS.map(({ id, level, name }) => ({ id, level, name })),
   show() { if (!seen) { seen = true; open(TOPICS[0]); } else refresh(); },
   paper(kappa, linked) {
     $('spaperBox').hidden = !linked; if (!linked) { byPaper = false; $('spaper').checked = false; return; }
