@@ -12,7 +12,7 @@ const save = () => { try { localStorage.setItem('paper', JSON.stringify(me)); } 
 /* 받침이 있으면 이에요, 없으면 예요 */
 const ends = w => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 ? ((c - 0xac00) % 28 ? '이에요' : '예요') : /[013678]$/.test(w) ? '이에요' : '예요'); };
 let timer; const toast = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(timer); timer = setTimeout(() => { $('toast').hidden = true; }, 3200); };
-if (A?.dark) { const look = () => { document.documentElement.style.colorScheme = A.dark() ? 'dark' : 'light'; }; look(); addEventListener('focus', look); }
+if (A?.dark) { const look = () => { document.documentElement.dataset.theme = A.dark() ? 'dark' : 'light'; }; look(); addEventListener('focus', look); }
 
 /* ---------- 오늘의 문제 ---------- */
 let view = null;

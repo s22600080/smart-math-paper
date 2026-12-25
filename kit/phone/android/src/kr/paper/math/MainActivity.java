@@ -346,6 +346,17 @@ public class MainActivity extends Activity {
             return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         }
 
+        /** 웹 저장소를 통째로 베껴 둔다. keep.js와 짝이다. */
+        @JavascriptInterface
+        public void keep(String json) {
+            Reminder.prefs(MainActivity.this).edit().putString("web", json).apply();
+        }
+
+        @JavascriptInterface
+        public String kept() {
+            return Reminder.prefs(MainActivity.this).getString("web", "");
+        }
+
         @JavascriptInterface
         public String version() {
             return BuildConfig.VERSION_NAME;
