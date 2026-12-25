@@ -8,7 +8,7 @@ const at = (u, v, k) => { const s = (u - 0.5) * L, y = (v - 0.5) * W; return Mat
 const STRIPS = [[0.09, 0.41, 0.22], [0.59, 0.91, 0.22], [0.09, 0.41, 0.78]];
 class PaperView {
   constructor(canvas) {
-    this.cv = canvas; this.c = canvas.getContext('2d'); this.yaw = -0.55; this.k = 0; this.live = false; this.goal = null;
+    this.cv = canvas; this.c = canvas.getContext('2d'); this.yaw = -0.55; this.k = 0; this.live = false; this.goal = null; this.strips = true;
     let drag = null;
     canvas.onpointerdown = e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); };
     canvas.onpointermove = e => { if (drag === null) return; this.turn((e.clientX - drag) * 0.006); drag = e.clientX; };
@@ -53,7 +53,7 @@ class PaperView {
       for (let j = 0; j <= 14; j++) { path([proj(at(i / N, j / 14, k)), proj(at((i + 1) / N, j / 14, k))]); c.globalAlpha = j % 7 ? 0.4 : 0.9; c.stroke(); }
       if (i % 3 === 0) { path([p[0], p[3]]); c.globalAlpha = i % 15 ? 0.35 : 0.9; c.stroke(); }
       c.globalAlpha = 1;
-      for (const [a, b2, y] of STRIPS) { const u = (i + 0.5) / N; if (u < a || u > b2) continue;
+      for (const [a, b2, y] of this.strips ? STRIPS : []) { const u = (i + 0.5) / N; if (u < a || u > b2) continue;
         path([[i, y - 0.02], [i + 1, y - 0.02], [i + 1, y + 0.02], [i, y + 0.02]].map(([m, t]) => proj(at(m / N, t, k)))); c.closePath(); c.fillStyle = c.strokeStyle = this.live ? '#ff6a3d' : '#b0644c'; c.fill(); c.stroke(); }
     }
   }

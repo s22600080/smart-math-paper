@@ -1,0 +1,25 @@
+/* 폰 앱에서만 더하는 모양. 바탕은 ../app/style.css */
+body{padding-bottom:76px;font-size:16.5px}
+.page{padding:22px 18px 28px;gap:18px;max-width:720px;margin-inline:auto}
+.tabs{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);z-index:5}
+.tabs button{background:none;border-radius:0;min-height:64px;padding:8px 2px;display:grid;gap:3px;justify-items:center;align-content:center;font-size:13px;color:var(--sub)}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.tabs [aria-current]{color:light-dark(#2145c7,#a9bdff)}
+.hero{background:var(--blue);color:#fff;margin:-22px -18px 0;padding:18px 22px 26px;display:grid;gap:10px}.hero canvas,.bend{display:block;width:100%;height:250px;touch-action:pan-y}.hero h1{font-size:34px}
+.hero .main{background:#ffd23e;color:#241c00;font-size:19px;min-height:56px;margin-top:8px}
+.next{text-align:left;display:grid;gap:4px;padding:18px;border-radius:16px}.next small{font-weight:400;font-size:14px;color:var(--sub)}.next b{font-size:19px;font-weight:800}
+.levels,.options{display:grid;gap:10px}.level,.options button{text-align:left;font-size:18px;min-height:60px;padding:12px 18px;border-radius:14px}
+.options button:disabled{opacity:1}.options .right{background:light-dark(#0b6b45,#1a7a53);color:#fff}.options .wrong{background:light-dark(#c8350f,#a93a1c);color:#fff}
+.q{font-size:25px;line-height:1.35}.why{display:grid;gap:12px}.why .big{font-size:23px}
+.dots{display:flex;gap:7px}.dots i{height:8px;flex:1;border-radius:4px;background:var(--band)}.dots .at{background:var(--ink)}.dots .yes{background:light-dark(#2145c7,#7f9bff)}.dots .no{background:var(--hot)}
+.bendbox2{display:grid;gap:14px}.bendbox2 label{font-weight:600;display:grid;gap:4px}.bendbox2 .main{min-height:54px;font-size:18px}
+#stopics{flex-wrap:nowrap;overflow-x:auto;margin-inline:-18px;padding-inline:18px;scrollbar-width:none}#stopics button{flex:none}
+.sstage{margin-inline:-18px;border-radius:0}#scv{height:min(46vh,360px)}
+.goals{background:var(--band);border-radius:16px;padding:18px;display:grid;gap:8px}.goals ul{margin:0;padding:0;list-style:none}.goals li{display:flex;gap:12px;padding:8px 0;align-items:flex-start}
+.goals li::before{content:"";flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;border:2px solid light-dark(#7c90cf,#6d7ec4)}.goals li.yes::before{border-color:transparent;background:light-dark(#2145c7,#7f9bff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l4 4 7-8'/%3E%3C/svg%3E")}.goals li.yes{color:var(--sub)}
+.review{margin:0;padding:0;list-style:none;display:grid;gap:18px}.review li{display:grid;gap:4px;border-left:5px solid var(--hot);padding-left:14px}.review .yes{border-color:light-dark(#2145c7,#7f9bff)}.review button{justify-self:start;margin-top:6px}
+.nums{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.nums dt{color:var(--sub);font-size:14px}.nums dd{margin:0;font-size:29px;font-weight:800;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:14px}.cal b{font-weight:400;color:var(--sub)}.cal i{font-style:normal;aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--band)}
+.cal .s0,.cal .s1,.cal .s2{background:light-dark(#9db4ff,#2f4399)}.cal .s3,.cal .s4{background:light-dark(#5475e8,#5570d6);color:#fff}.cal .s5{background:light-dark(#2145c7,#9db4ff);color:light-dark(#fff,#0d1330);font-weight:800}
+.form .check{display:flex;gap:10px;align-items:center;min-height:46px}
+#toast{position:fixed;inset:auto 14px 88px;z-index:9;background:#ffd23e;color:#241c00;border-radius:14px;padding:14px 18px;font-weight:600;max-width:none;box-shadow:0 6px 24px #0005}
