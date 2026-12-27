@@ -60,9 +60,21 @@ const reopen = async () => {
   page = await attach();
   listen();
 };
+const dumpUi = () => {
+  for (let k = 0; k < 8; k += 1) {
+    if (k) sh('sleep 1.2');
+    sh(`rm -f /sdcard/u.xml; uiautomator dump ${k % 2 ? '--compressed ' : ''}/sdcard/u.xml >/dev/null 2>&1; true`);
+    const xml = sh('cat /sdcard/u.xml 2>/dev/null; true');
+    if (xml.includes('<hierarchy')) return xml;
+  }
+  throw new Error('UI 트리를 읽지 못함');
+};
 const tapText = (re) => {
-  sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml');
-  const m = sh('cat /sdcard/u.xml').match(new RegExp(`${re}[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'));
+  let m = null;
+  for (let k = 0; k < 4 && !m; k += 1) {
+    if (k) sh('sleep 1.2');
+    m = dumpUi().match(new RegExp(`${re}[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'));
+  }
   if (!m) throw new Error(`화면에 없음: ${re}`);
   sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`);
 };
@@ -82,8 +94,7 @@ await check('3D 모형을 손가락으로 돌린다', async () => {
   const a = await pic();
   // 화면 크기/상태막대/글자 배율과 무관하게 실제 캔버스 안을 손가락으로 끈다.
   await page.locator('#scv').scrollIntoViewIfNeeded();
-  sh('uiautomator dump /sdcard/u.xml');
-  const xml = sh('cat /sdcard/u.xml');
+  const xml = dumpUi();
   const bounds = xml.match(/class="android.webkit.WebView"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
   if (!bounds) throw new Error('WebView 화면 경계가 없다');
   const [left, top, right] = bounds.slice(1, 4).map(Number);
