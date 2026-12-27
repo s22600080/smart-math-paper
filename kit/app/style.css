@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#0d1330);--surface:light-dark(#fffefa,#18213a);--ink:light-dark(#202b3d,#eef1ff);--sub:light-dark(#626a76,#b3bce0);--band:light-dark(#edeae2,#202c48);--blue:#2563eb;--hot:light-dark(#be123c,#fb7185);--ok:light-dark(#167450,#6fe0ae);--line:light-dark(#d9d9d2,#35425d);--grid:light-dark(#263d6310,#acbbef0a);--kraft:light-dark(#f0e5d3,#352e30);--shadow:0 3px 0 light-dark(#e7e4dc,#080e23),0 12px 30px #17263b06}
+:root{color-scheme:light dark;--bg:light-dark(#faf8f1,#0d1330);--surface:light-dark(#fffdf6,#18213a);--ink:light-dark(#1b2130,#faf8f1);--sub:light-dark(#626a76,#b3bce0);--band:light-dark(#edeae2,#202c48);--blue:#2962ff;--hot:light-dark(#b83226,#ff9589);--ok:light-dark(#167450,#6fe0ae);--line:light-dark(#1b2130,#a9b8dd);--grid:light-dark(#263d6310,#acbbef0a);--kraft:light-dark(#fff0ba,#353047);--yellow:#ffe66d;--crease:#e84c3d;--accent-text:light-dark(#1947cf,#b5cbff);--shadow:3px 3px 0 light-dark(#1b2130,#a9b8dd)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.7 "Gothic A1","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
@@ -29,3 +29,33 @@ input,select,textarea{font:inherit;min-height:46px;padding:9px 12px;border:1px s
 #sbuild{display:grid;gap:20px}#blist{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}#blist li{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--hot);border-radius:10px;padding:20px;display:grid;gap:14px;align-content:start;box-shadow:var(--shadow)}.bhead{display:flex;gap:6px;align-items:center}.bhead b{flex:1;font-size:14px}.bhead button{background:var(--bg);padding:8px 10px;min-height:44px;font-size:12px}#bsteps{margin:0;padding-left:1.4em}#bsteps li{padding:6px 0}.share{display:grid;gap:14px;max-width:760px}#logs{display:grid;gap:16px}.item{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:22px;display:grid;gap:12px;box-shadow:var(--shadow)}
 @media(max-width:520px){.page{gap:20px;padding-top:26px}.sside,.connect,.task,.run,.graph,.cols>div,.share{padding:20px}.stage{padding:20px}.bar{padding-block:14px;gap:8px}.bar nav{gap:0}.bar nav button{font-size:12px;padding:9px}.bhead{flex-wrap:wrap}th,td{font-size:12px}.sstage::before{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* V2 / Drafting table. Ink outlines, folded corners, ruler marks. */
+button,input,select,textarea{border-width:2px;border-radius:3px}
+button{box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s,background .12s}
+button:hover:not(:disabled){border-color:var(--ink);box-shadow:5px 5px 0 var(--line);transform:translate(-1px,-1px)}
+button:active:not(:disabled){transform:translate(3px,3px);box-shadow:none}
+button.main,.topics button[aria-pressed=true]{border-color:var(--line);box-shadow:var(--shadow)}
+a{color:var(--accent-text)}
+.bar{border-bottom:2px solid var(--line);background:var(--bg)}
+.bar strong{border-left:8px solid var(--crease);padding-left:14px}
+.bar nav button{border-radius:3px;box-shadow:none}
+.bar nav button[aria-current=page]{background:var(--yellow);color:#1b2130;border-color:var(--line)}
+.connect,.run,.task,.graph,.cols>div,.share,.acts button,.item,.bendbox,#blist li{border:2px solid var(--line);border-radius:3px}
+.connect{border-top:8px solid var(--blue)}
+.acts button:nth-child(2){border-top:8px solid var(--crease)}
+.acts button:nth-child(3){border-top:8px solid var(--yellow)}
+.stage,.sbox{border:2px solid var(--line);border-radius:3px;box-shadow:var(--shadow)}
+.stage,.sstage{background-color:#173b9d;background-size:24px 24px}
+.sstage::before{content:"FIG. 02 / FOLD CANVAS";color:#ffe66d;font-weight:600}
+.sstage::after{inset:14px;border:1px solid #e2eaff70;border-top:3px solid #ffe66d}
+.sside{border-top:2px solid var(--line)}
+.sside>label:not(.check){border:2px solid var(--line);border-radius:3px}
+#sdialText{color:var(--accent-text)}
+#ssay{border-left:5px solid var(--crease);border-radius:0}
+#blist li{border-top:6px solid var(--crease)}
+.topics{padding:0 4px 6px 0}.topics button{border-radius:3px}
+input[type=range]{accent-color:var(--blue);min-height:44px}
+input[type=checkbox]{border-radius:0}
+@media(min-width:860px){.sside{border-top:0;border-left:2px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}

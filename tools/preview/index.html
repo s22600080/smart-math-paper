@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Smart Math Paper 프리뷰</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../../fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1330);--ink:light-dark(#10183a,#eef1ff);--sub:light-dark(#4a5377,#b3bce0);--band:light-dark(#dfe8ff,#18214d);--blue:#2145c7;--hot:light-dark(#d43a12,#ff8462);--line:light-dark(#b9c8f5,#33407a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -18,7 +18,13 @@ button{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;min-he
 :focus-visible{outline:3px solid #ffd23e;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
+<style>
+:root{--bg:#faf8f1;--ink:#1b2130;--sub:#51596a;--line:#1b2130;--card:#fffdf6;--blue:#2962ff;--acc:#1947cf;--hot:#b83226;--band:#fff0ba}
+body{background-color:var(--bg);background-image:linear-gradient(#2962ff10 1px,transparent 1px),linear-gradient(90deg,#2962ff10 1px,transparent 1px);background-size:28px 28px}
+button,input,select,.card,.banner{border:2px solid var(--line);border-radius:3px}button,.card{box-shadow:3px 3px 0 var(--line)}button{min-height:46px}header{border-bottom:2px solid var(--line);padding-bottom:20px}h1{border-left:6px solid #e84c3d;padding-left:16px}canvas{border:2px solid var(--line);border-radius:3px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1330;--ink:#faf8f1;--sub:#b3bce0;--line:#a9b8dd;--card:#18213a;--acc:#b5cbff;--band:#353047}}
+:root[data-theme=dark]{--bg:#0d1330;--ink:#faf8f1;--sub:#b3bce0;--line:#a9b8dd;--card:#18213a;--acc:#b5cbff;--band:#353047}
+</style></head>
 <body>
 <style>
 .hero{background:var(--blue);color:#fff;padding-block:26px 30px}

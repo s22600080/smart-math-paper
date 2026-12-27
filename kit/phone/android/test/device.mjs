@@ -12,35 +12,69 @@ const focus = () => sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"');
 const mine = () => new RegExp(`mCurrentFocus.*${PKG.replaceAll('.', '\\.')}`).test(focus());
 const until = async (what, fn, ms = 20000) => { const end = Date.now() + ms; for (;;) { const v = await fn(); if (v) return v; if (Date.now() > end) throw new Error(`기다려도 안 됨: ${what}`); await wait(300); } };
 const report = [];
-let bad = 0;
+let bad = 0, page;
+const errors = [], closed = [];
 const check = async (name, fn) => {
   try { const v = await fn(); report.push(`통과  ${name}${v ? ` (${v})` : ''}`); } catch (e) {
     bad += 1; report.push(`실패  ${name}: ${String(e.message).split('\n').slice(0, 4).join(' / ')}`);
     try { shot(`fail-${bad}`); } catch { /* 화면을 못 찍어도 계속 */ }
+    // 실패는 그대로 남긴다. 오래된 CDP 핸들을 다음 시험에 넘겨 연쇄 실패시키지는 않는다.
+    if (page?.isClosed()) { try { page = await attach(); listen(); } catch (attachError) { report.push(`연결 복구 실패: ${attachError.message}`); } }
   }
   console.log(report.at(-1)); writeFileSync(`${out}/report.txt`, report.join('\n') + '\n');
 };
 const stop = (e) => { console.log(e); writeFileSync(`${out}/report.txt`, `${report.join('\n')}\n실패  중단: ${e.stack}\n`); process.exit(1); };
 process.on('uncaughtException', stop); process.on('unhandledRejection', stop);
 const [device] = await _android.devices();
+sh('cmd uimode night no; settings put system font_scale 1.0');
 sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; settings put secure anr_show_background 0; settings put global hide_error_dialogs 1');
 sh('cmd connectivity airplane-mode enable');
 sh(`logcat -c; am force-stop ${PKG}; am start -W -n ${PKG}/.MainActivity`);
-const attach = async () => (await device.webView({ pkg: PKG }, { timeout: 90000 })).page();
-let page = await attach();
-const errors = [];
-const listen = () => page.on('pageerror', (e) => errors.push(e.message));
+// API 36의 첫 부팅 설정 변경은 Activity를 재생성할 수 있다. 발견만 된
+// 첫 WebView 대신 문서와 글꼴이 준비된 뒤에도 살아 있는 CDP 타깃을 고른다.
+const attach = async () => {
+  const end = Date.now() + 90000;
+  let last;
+  while (Date.now() < end) {
+    try {
+      const candidate = await (await device.webView({ pkg: PKG }, { timeout: 15000 })).page();
+      await candidate.waitForFunction(() => document.readyState === 'complete' && globalThis.Space && globalThis.Quiz);
+      await candidate.evaluate(() => document.fonts.ready.then(() => true));
+      await wait(1500);
+      await candidate.evaluate(() => document.title);
+      if (!candidate.isClosed()) return candidate;
+    } catch (e) { last = e; await wait(500); }
+  }
+  throw new Error(`안정된 WebView 연결 실패: ${last?.message}`);
+};
+page = await attach();
+const listen = () => {
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('crash', () => closed.push('렌더러 크래시'));
+};
 listen();
 const text = () => page.evaluate(() => document.body.innerText).catch(() => '');
 const has = (t) => until(t, async () => (await text()).includes(t));
 const reopen = async () => {
   sh(`am force-stop ${PKG}`); await wait(2500); sh(`am start -W -n ${PKG}/.MainActivity`); await wait(2500);
-  for (let k = 0; ; k += 1) { try { page = await attach(); await page.evaluate(() => document.title); break; } catch (e) { if (k > 6) throw e; await wait(1500); } }
+  page = await attach();
   listen();
 };
+const dumpUi = () => {
+  for (let k = 0; k < 8; k += 1) {
+    if (k) sh('sleep 1.2');
+    sh(`rm -f /sdcard/u.xml; uiautomator dump ${k % 2 ? '--compressed ' : ''}/sdcard/u.xml >/dev/null 2>&1; true`);
+    const xml = sh('cat /sdcard/u.xml 2>/dev/null; true');
+    if (xml.includes('<hierarchy')) return xml;
+  }
+  throw new Error('UI 트리를 읽지 못함');
+};
 const tapText = (re) => {
-  sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml');
-  const m = sh('cat /sdcard/u.xml').match(new RegExp(`${re}[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'));
+  let m = null;
+  for (let k = 0; k < 4 && !m; k += 1) {
+    if (k) sh('sleep 1.2');
+    m = dumpUi().match(new RegExp(`${re}[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'));
+  }
   if (!m) throw new Error(`화면에 없음: ${re}`);
   sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`);
 };
@@ -57,7 +91,18 @@ await check('오늘의 다섯 문제를 끝까지 풀고, 껐다 켜도 남는�
 await check('3D 모형을 손가락으로 돌린다', async () => {
   await page.locator('[data-tab=explore]').click(); await wait(800);
   const pic = () => page.evaluate(() => document.querySelector('#scv').toDataURL().length + document.querySelector('#scv').toDataURL().slice(-4000));
-  const a = await pic(); sh('input swipe 700 900 350 800 400'); await wait(700); if (await pic() === a) throw new Error('안 돌아갔다'); shot('07-explore');
+  const a = await pic();
+  // 화면 크기/상태막대/글자 배율과 무관하게 실제 캔버스 안을 손가락으로 끈다.
+  await page.locator('#scv').scrollIntoViewIfNeeded();
+  const xml = dumpUi();
+  const bounds = xml.match(/class="android.webkit.WebView"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  if (!bounds) throw new Error('WebView 화면 경계가 없다');
+  const [left, top, right] = bounds.slice(1, 4).map(Number);
+  const b = await page.locator('#scv').boundingBox();
+  const scale = (right - left) / await page.evaluate(() => innerWidth);
+  const x1 = Math.round(left + (b.x + b.width * 0.75) * scale), x2 = Math.round(left + (b.x + b.width * 0.25) * scale);
+  const y = Math.round(top + (b.y + b.height * 0.5) * scale);
+  sh(`input swipe ${x1} ${y} ${x2} ${y} 500`); await wait(700); if (await pic() === a) throw new Error('안 돌아갔다'); shot('07-explore');
 });
 await check('모든 주제가 그려지고 도전 과제를 알아챈다', async () => {
   for (const id of ['surface', 'matrix', 'mobius', 'klein', 'four']) { await page.locator(`#stopics [data-id=${id}]`).click(); await wait(600); if (id === 'mobius') { await slide('#sdial', 1); await has('도전 성공'); } if (id === 'klein') await slide('#sdial', 0.5); await wait(500); shot(`08-${id}`); }
@@ -91,10 +136,12 @@ await check('어두운 화면과 1.5배 글자', async () => {
   const [over, bg] = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, getComputedStyle(document.body).backgroundColor]); sh('cmd uimode night no; settings put system font_scale 1.0'); await wait(1000); await reopen();
   if (over > 1) throw new Error(`${over}px 넘침`); if (bg !== 'rgb(13, 19, 48)') throw new Error(bg);
 });
-await check('자바스크립트 오류가 없다', () => { if (errors.length) throw new Error(errors.slice(0, 5).join(' | ')); });
+await check('자바스크립트 오류가 없다', () => { if (closed.length) throw new Error(closed.join(' | ')); if (errors.length) throw new Error(errors.slice(0, 5).join(' | ')); });
 await check('앱이 멈추거나 꺼지지 않았다', () => {
   const m = sh('logcat -d -b crash,main,system').match(new RegExp(`(FATAL EXCEPTION[^\\n]*\\n[^\\n]*${PKG}[^\\n]*\\n[^\\n]*|ANR in ${PKG}[^\\n]*)`));
   if (m) throw new Error(m[0]);
+  const renderer = sh('logcat -d').match(/PaperWebView.*Renderer gone|aw_browser_terminator.*Renderer process.*crash detected/);
+  if (renderer) throw new Error(renderer[0]);
 });
 sh('cmd connectivity airplane-mode disable');
 await device.close();

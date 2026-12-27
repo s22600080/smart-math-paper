@@ -14,6 +14,7 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.util.Base64;
 import android.view.Gravity;
 import android.view.WindowInsets;
@@ -143,10 +144,14 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
-                // 메모리가 모자라 화면이 꺼지면 앱까지 꺼지지 않게 다시 연다. 기록은 저장되어 있다.
+                // 버려진 WebView의 늦은 콜백으로 종료된 Activity를 다시 살리지 않는다.
+                if (v != web || isFinishing() || isDestroyed()) return true;
+                // 실제 렌더러 종료는 로그에 남긴다. E2E가 조용한 복구를 성공으로 오해하면 안 된다.
+                Log.e("PaperWebView", "Renderer gone; crashed=" + d.didCrash());
+                if (picking != null) { picking.onReceiveValue(null); picking = null; }
+                web = null;
                 root.removeView(v);
                 v.destroy();
-                web = null;
                 start();
                 web.loadUrl(Site.ORIGIN + "/");
                 return true;
@@ -218,6 +223,10 @@ public class MainActivity extends Activity {
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         textSize(c);
+        // uiMode 변화로 Activity/WebView/CDP를 버리지 않고 기존 화면을 갱신한다.
+        root.setBackgroundColor(getColor(R.color.bg));
+        if (web != null) web.setBackgroundColor(getColor(R.color.bg));
+        tell("focus");
     }
 
     @Override
@@ -253,9 +262,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (web != null) {
-            root.removeView(web);
-            web.destroy();
-            web = null;
+            WebView old = web;
+            web = null; // destroy() 중 오는 늦은 렌더러 콜백과 분리한다
+            root.removeView(old);
+            old.destroy();
         }
         super.onDestroy();
     }
@@ -386,7 +396,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void buzz() {
-            runOnUiThread(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS));
+            runOnUiThread(() -> { if (web != null) web.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); });
         }
 
         @JavascriptInterface

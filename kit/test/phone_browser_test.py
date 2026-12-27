@@ -38,7 +38,7 @@ def main():
     external = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--no-proxy-server'])
-        for width, scheme in [(320, 'light'), (390, 'light'), (768, 'dark'), (1280, 'light')]:
+        for width, scheme in [(320, 'light'), (390, 'light'), (320, 'dark'), (390, 'dark'), (768, 'dark'), (1280, 'light')]:
             context = browser.new_context(viewport={'width': width, 'height': 900}, color_scheme=scheme, reduced_motion='reduce', accept_downloads=True)
             page = context.new_page()
             page.on('pageerror', lambda e: errors.append(str(e)))
@@ -60,6 +60,14 @@ def main():
                 assert page.locator(f'[data-tab={name}]').get_attribute('aria-current') == 'page'
                 fits()
 
+            page.add_init_script("""(() => {
+              const Native = ResizeObserver;
+              globalThis.paperObservers = new Set();
+              globalThis.ResizeObserver = class extends Native {
+                observe(target, options) { paperObservers.add(this); return super.observe(target, options); }
+                disconnect() { paperObservers.delete(this); return super.disconnect(); }
+              };
+            })();""")
             page.goto(url)
             page.locator('.level').first.wait_for()
             fits(); shot('welcome')
@@ -86,6 +94,7 @@ def main():
             fits(); shot('result')
             page.reload()
             assert '새 문제는 내일 나와요' in page.inner_text('#today')
+            assert page.evaluate('paperObservers.size') == 1, '분리된 종이 캔버스 관찰자 누수'
             tab('explore')
             for topic in ['fold', 'surface', 'matrix', 'mobius', 'klein', 'four']:
                 page.locator(f'#stopics [data-id={topic}]').click()
@@ -94,6 +103,12 @@ def main():
                 slide('#sdial', 0.72)
                 page.wait_for_timeout(70)
                 fits()
+            for _ in range(3):
+                for topic in ['surface', 'matrix', 'mobius', 'klein', 'four', 'fold']:
+                    page.locator(f'#stopics [data-id={topic}]').click()
+                    slide('#sdial', 0.5)
+                    page.wait_for_timeout(30)
+            assert page.evaluate('paperObservers.size') == 1
             page.locator('#stopics [data-id=fold]').click()
             before = page.locator('#scv').evaluate('(c) => c.toDataURL()')
             page.locator('#scv').focus()
@@ -131,8 +146,11 @@ def main():
             if scheme == 'dark':
                 assert page.evaluate('getComputedStyle(document.body).backgroundColor') == 'rgb(13, 19, 48)'
                 page.add_style_tag(content='body { font-size: 22.5px; }')
+                # Android text zoom affects fixed px typography too. Scale all text, not layout widths.
+                page.evaluate('''() => { const sheet = new CSSStyleSheet(); for (const s of document.styleSheets) { try { for (const r of s.cssRules) { if (r.selectorText && r.style.fontSize?.endsWith('px')) sheet.insertRule(`${r.selectorText} { font-size: ${parseFloat(r.style.fontSize) * 1.5}px; }`, sheet.cssRules.length); } } catch {} } document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; }''')
                 for name in ['mine', 'explore', 'make', 'today']:
                     tab(name)
+                    shot('big-' + name)
             context.close()
             print(f'ok {width}px {scheme}: 첫 방문, 퀴즈, 6개 주제, 키보드 회전, 도면, 블록, 기록, 오프라인, CSP')
         assert errors == [], errors
