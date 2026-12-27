@@ -8,7 +8,7 @@ const at = (u, v, k) => { const s = (u - 0.5) * L, y = (v - 0.5) * W; return Mat
 const STRIPS = [[0.09, 0.41, 0.22], [0.59, 0.91, 0.22], [0.09, 0.41, 0.78]];
 class PaperView {
   constructor(canvas) {
-    this.cv = canvas; this.c = canvas.getContext('2d'); this.yaw = -0.55; this.k = 0; this.live = false; this.goal = null; this.strips = true;
+    this.disposed = false; this.cv = canvas; this.c = canvas.getContext('2d'); this.yaw = -0.55; this.k = 0; this.live = false; this.goal = null; this.strips = true;
     let drag = null;
     canvas.onpointerdown = e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); };
     canvas.onpointermove = e => { if (drag === null) return; this.turn((e.clientX - drag) * 0.006); drag = e.clientX; };
@@ -16,11 +16,18 @@ class PaperView {
     canvas.onkeydown = e => { const d = { ArrowLeft: -0.12, ArrowRight: 0.12 }[e.key]; if (d) { e.preventDefault(); this.turn(d); } };
     this.ro = new ResizeObserver(() => this.draw()); this.ro.observe(canvas);
   }
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true; this.ro.disconnect();
+    this.cv.onpointerdown = this.cv.onpointermove = this.cv.onpointerup = this.cv.onpointercancel = this.cv.onkeydown = null;
+    this.cv.width = this.cv.height = 0;
+  }
   turn(d) { this.yaw = Math.max(-1.15, Math.min(1.15, this.yaw + d)); this.draw(); }
   set(k, live) { this.k = k; this.live = live; this.draw(); }
   /* 목표 모양: 점선으로 겹쳐 보여 준다 */
   aim(k) { this.goal = k; this.draw(); }
   draw() {
+    if (this.disposed) return;
     const { cv, c } = this, k = Math.max(-25, Math.min(27, this.k)), b = cv.getBoundingClientRect(), w = b.width, h = b.height;
     if (!w || !h) return;
     const dpr = Math.min(devicePixelRatio || 1, 2);

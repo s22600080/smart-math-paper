@@ -46,7 +46,13 @@ legend{font-size:.9rem;color:var(--sub);padding:0 4px}
 .radio input{width:20px;height:20px;min-height:0}
 small{color:var(--sub)}
 </style>
-</head>
+<style>
+:root{--bg:#faf8f1;--ink:#1b2130;--sub:#51596a;--line:#1b2130;--card:#fffdf6;--blue:#2962ff;--acc:#1947cf;--hot:#b83226;--band:#fff0ba}
+body{background-color:var(--bg);background-image:linear-gradient(#2962ff10 1px,transparent 1px),linear-gradient(90deg,#2962ff10 1px,transparent 1px);background-size:28px 28px}
+button,input,select,.card,.banner{border:2px solid var(--line);border-radius:3px}button,.card{box-shadow:3px 3px 0 var(--line)}button{min-height:46px}header{border-bottom:2px solid var(--line);padding-bottom:20px}h1{border-left:6px solid #e84c3d;padding-left:16px}canvas{border:2px solid var(--line);border-radius:3px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1330;--ink:#faf8f1;--sub:#b3bce0;--line:#a9b8dd;--card:#18213a;--acc:#b5cbff;--band:#353047}}
+:root[data-theme=dark]{--bg:#0d1330;--ink:#faf8f1;--sub:#b3bce0;--line:#a9b8dd;--card:#18213a;--acc:#b5cbff;--band:#353047}
+</style></head>
 <body>
 <header>
 <h1>종이 곡률 센서 3D 뷰어 (초안)</h1>

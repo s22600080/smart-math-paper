@@ -29,21 +29,22 @@ let timer; const toast = t => { $('toast').textContent = t; $('toast').hidden = 
 if (A?.dark) { const look = () => { document.documentElement.dataset.theme = A.dark() ? 'dark' : 'light'; }; look(); addEventListener('focus', look); }
 
 /* ---------- 오늘의 문제 ---------- */
-let view = null;
+let view = null, waveFrame = null;
+function releaseView() { if (waveFrame !== null) cancelAnimationFrame(waveFrame); waveFrame = null; view?.dispose(); view = null; }
 function welcome() {
   const art = el('div', { className: 'intro-art' }); art.setAttribute('aria-hidden', 'true');
   // 직접 그린 정적 SVG. 외부 자산이나 네트워크 요청 없이 앱 안에서도 보인다.
   art.innerHTML = `<svg viewBox="0 0 500 350" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M64 263h375M95 57v244" stroke="#b2b8bf" stroke-width=".7"/>
     <ellipse cx="266" cy="257" rx="140" ry="15" fill="#253a64" opacity=".07"/>
-    <path d="m126 223 122-146 167 148-151 26z" fill="#d6e3ff" stroke="#2563eb" stroke-width="1.2"/>
-    <path d="m126 223 122-146 14 139z" fill="#fbfaf6" stroke="#2563eb" stroke-width="1.2"/>
-    <path d="m248 77 167 148-153-9z" fill="#2563eb"/><path d="m262 216 26-80 127 89z" fill="#537fe7"/>
-    <path d="m126 223 136-7 2 35z" fill="#e11d48"/><path d="m264 251-2-35 153 9z" fill="#f7b4b3" stroke="#e11d48" stroke-width=".8"/>
+    <path d="m126 223 122-146 167 148-151 26z" fill="#d6e3ff" stroke="#2962ff" stroke-width="1.2"/>
+    <path d="m126 223 122-146 14 139z" fill="#faf8f1" stroke="#2962ff" stroke-width="1.2"/>
+    <path d="m248 77 167 148-153-9z" fill="#2962ff"/><path d="m262 216 26-80 127 89z" fill="#2962ff"/>
+    <path d="m126 223 136-7 2 35z" fill="#e84c3d"/><path d="m264 251-2-35 153 9z" fill="#f7b4b3" stroke="#e84c3d" stroke-width=".8"/>
     <path d="m248 77 14 139 153 9M126 223l138 28" stroke="#fff" stroke-opacity=".7"/>
-    <path d="m170 170 92 46 71-64" stroke="#e11d48" stroke-dasharray="4 4"/>
+    <path d="m170 170 92 46 71-64" stroke="#e84c3d" stroke-dasharray="4 4"/>
     <path d="M142 91h49m-8-4 8 4-8 4M347 105l23-26h39M106 283h290m-290-4v8m290-8v8" stroke="#8b96a4" stroke-width=".8"/>
-    <circle cx="248" cy="77" r="4" fill="#e11d48"/><circle cx="262" cy="216" r="3" fill="#fff" stroke="#2563eb"/>
+    <circle cx="248" cy="77" r="4" fill="#e84c3d"/><circle cx="262" cy="216" r="3" fill="#fff" stroke="#2962ff"/>
     <g fill="#626a76" font-family="monospace" font-size="9" letter-spacing="1"><text x="111" y="80">FOLD / 01</text><text x="374" y="71">A → A′</text><text x="224" y="300">29.7 cm</text><text x="101" y="251">x</text><text x="432" y="250">y</text></g>
   </svg>`;
   const descriptions = ['접기와 대칭부터, 눈으로 보고 발견해요.', '곡률과 넓이를 움직이며 이해해요.', '행렬과 차원을 넘나들며 탐구해요.'];
@@ -57,6 +58,7 @@ function welcome() {
     el('p', { className: 'welcome-note', textContent: '회원 가입 없이 시작해요. 잇기를 켜기 전까지 기록은 이 기기에만 남아요.' })];
 }
 function home() {
+  releaseView();
   const box = $('today'), day = today();
   if (me.level === null) return fill(box, welcome());
   if (me.now?.day !== day || me.now.level !== me.level) me.now = { day, level: me.level, marks: [] };
@@ -69,7 +71,7 @@ function home() {
     goal && el('button', { type: 'button', className: 'next', onclick: () => tab(goal.topic === 'blocks' ? 'make' : 'explore', goal.topic) }, el('small', { textContent: `도전 과제 · ${topic.name}` }), el('b', { textContent: goal.text })));
 }
 /* 첫 화면의 종이가 한 번 천천히 말렸다 펴진다 */
-function wave() { const v = view, t0 = performance.now(); if (matchMedia('(prefers-reduced-motion:reduce)').matches) { v.set(7, true); return; } const step = t => { if (!v.cv.isConnected && t - t0 > 200) return; const x = Math.min(1, (t - t0) / 2600); v.set(Math.sin(x * Math.PI * 0.72) ** 2 * 11 * (1 - x * 0.1), true); if (x < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+function wave() { const v = view, t0 = performance.now(); if (matchMedia('(prefers-reduced-motion:reduce)').matches) { v.set(7, true); return; } const step = t => { if (v.disposed || (!v.cv.isConnected && t - t0 > 200)) return; const x = Math.min(1, (t - t0) / 2600); v.set(Math.sin(x * Math.PI * 0.72) ** 2 * 11 * (1 - x * 0.1), true); if (x < 1) waveFrame = requestAnimationFrame(step); }; waveFrame = requestAnimationFrame(step); }
 
 function question(box, set, n) {
   const q = set[n], out = el('div', { className: 'why', role: 'status' }), dots = el('p', { className: 'dots' }, set.map((_, i) => el('i', { className: i < n ? (me.now.marks[i] ? 'yes' : 'no') : i === n ? 'at' : '' }))); dots.setAttribute('role', 'img'); dots.setAttribute('aria-label', `${set.length}문제 중 ${n + 1}번째`);
@@ -134,6 +136,7 @@ const tell = () => A?.done?.(me.days[today()] === undefined ? '' : today());
 /* ---------- 화면 이동 ---------- */
 let page = 'today';
 function tab(id, open) {
+  if (id !== 'today') releaseView();
   $('toast').hidden = true; page = id; const box = id === 'make' ? 'explore' : id;
   for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== box;
   for (const b of document.querySelectorAll('[data-tab]')) if (b.dataset.tab === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
