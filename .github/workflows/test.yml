@@ -17,6 +17,8 @@ jobs:
       - run: node --test kit/test/*.test.mjs
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python kit/test/browser_test.py
+      - run: npm i --prefix kit/phone/fonts --no-audit --no-fund && python kit/phone/build.py
+      - run: python kit/test/phone_browser_test.py
   firmware:
     runs-on: ubuntu-latest
     steps:
