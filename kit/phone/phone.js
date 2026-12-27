@@ -30,16 +30,41 @@ if (A?.dark) { const look = () => { document.documentElement.dataset.theme = A.d
 
 /* ---------- 오늘의 문제 ---------- */
 let view = null;
+function welcome() {
+  const art = el('div', { className: 'intro-art' }); art.setAttribute('aria-hidden', 'true');
+  // 직접 그린 정적 SVG. 외부 자산이나 네트워크 요청 없이 앱 안에서도 보인다.
+  art.innerHTML = `<svg viewBox="0 0 500 350" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M64 263h375M95 57v244" stroke="#b2b8bf" stroke-width=".7"/>
+    <ellipse cx="266" cy="257" rx="140" ry="15" fill="#253a64" opacity=".07"/>
+    <path d="m126 223 122-146 167 148-151 26z" fill="#d6e3ff" stroke="#2563eb" stroke-width="1.2"/>
+    <path d="m126 223 122-146 14 139z" fill="#fbfaf6" stroke="#2563eb" stroke-width="1.2"/>
+    <path d="m248 77 167 148-153-9z" fill="#2563eb"/><path d="m262 216 26-80 127 89z" fill="#537fe7"/>
+    <path d="m126 223 136-7 2 35z" fill="#e11d48"/><path d="m264 251-2-35 153 9z" fill="#f7b4b3" stroke="#e11d48" stroke-width=".8"/>
+    <path d="m248 77 14 139 153 9M126 223l138 28" stroke="#fff" stroke-opacity=".7"/>
+    <path d="m170 170 92 46 71-64" stroke="#e11d48" stroke-dasharray="4 4"/>
+    <path d="M142 91h49m-8-4 8 4-8 4M347 105l23-26h39M106 283h290m-290-4v8m290-8v8" stroke="#8b96a4" stroke-width=".8"/>
+    <circle cx="248" cy="77" r="4" fill="#e11d48"/><circle cx="262" cy="216" r="3" fill="#fff" stroke="#2563eb"/>
+    <g fill="#626a76" font-family="monospace" font-size="9" letter-spacing="1"><text x="111" y="80">FOLD / 01</text><text x="374" y="71">A → A′</text><text x="224" y="300">29.7 cm</text><text x="101" y="251">x</text><text x="432" y="250">y</text></g>
+  </svg>`;
+  const descriptions = ['접기와 대칭부터, 눈으로 보고 발견해요.', '곡률과 넓이를 움직이며 이해해요.', '행렬과 차원을 넘나들며 탐구해요.'];
+  return [el('div', { className: 'welcome' }, el('div', { className: 'welcome-copy' },
+    el('p', { className: 'eyebrow', textContent: 'FOLD. EXPLORE. DISCOVER.' }),
+    el('h1', {}, '종이로 만나는 수학', el('br'), el('em', { textContent: '손끝에서 펼쳐져요.' })),
+    el('p', { textContent: '접고, 말고, 꼬면서 수학을 만져 봐요. 한 장의 종이에서 대칭과 곡률, 새로운 차원까지 발견해 보세요.' }),
+    el('div', { className: 'welcome-meta' }, ['하루 다섯 문제', '직접 움직이는 3D', '나만의 모양 만들기'].map(textContent => el('span', { textContent })))), art),
+    el('div', { className: 'section-heading' }, el('h2', { textContent: '어떤 문제로 시작할까요?' }), el('p', { textContent: '편한 단계를 골라요. 기록 화면에서 언제든 바꿀 수 있어요.' })),
+    el('div', { className: 'levels' }, Q.LEVELS.map((l, i) => el('button', { type: 'button', className: 'level', onclick: () => { me.level = i; save(); home(); } }, el('b', { textContent: l.name }), el('small', { textContent: descriptions[i] })))),
+    el('p', { className: 'welcome-note', textContent: '회원 가입 없이 시작해요. 잇기를 켜기 전까지 기록은 이 기기에만 남아요.' })];
+}
 function home() {
   const box = $('today'), day = today();
-  if (me.level === null) return fill(box, el('h1', { textContent: '종이로 만나는 수학' }), el('p', { textContent: '접고, 말고, 꼬면서 수학을 만져 봐요. 어떤 문제로 시작할까요? 나중에 바꿀 수 있어요.' }),
-    el('div', { className: 'levels' }, Q.LEVELS.map((l, i) => btn(l.name, () => { me.level = i; save(); home(); }, 'level'))));
+  if (me.level === null) return fill(box, welcome());
   if (me.now?.day !== day || me.now.level !== me.level) me.now = { day, level: me.level, marks: [] };
   const set = Q.daily(day, me.level), n = me.now.marks.length, run = Q.streak(Object.keys(me.days), day);
   if (n >= set.length) return result(box, set, run);
   if (n || me.now.open) return question(box, set, n);
   const goal = Q.GOALS.filter(g => !me.goals.includes(g.id))[0], topic = goal && S.topics.find(t => t.id === goal.topic);
-  view = new PaperView(el('canvas', { className: 'hello' })); view.strips = false; view.cv.setAttribute('role', 'img'); view.cv.setAttribute('aria-label', '구부러진 종이. 끌어서 돌릴 수 있어요.'); wave();
+  view = new PaperView(el('canvas', { className: 'hello', tabIndex: 0 })); view.strips = false; view.cv.setAttribute('role', 'img'); view.cv.setAttribute('aria-label', '구부러진 종이. 끌어서 돌릴 수 있어요.'); wave();
   fill(box, el('div', { className: 'hero' }, view.cv, el('h1', { textContent: '오늘의 다섯 문제' }), el('p', { textContent: run ? `${run}일째 이어서 하고 있어요. 오늘도 5분이면 돼요.` : '첫 문제는 종이를 직접 구부려요. 5분이면 돼요.' }), btn('시작하기', () => { me.now.open = true; home(); scrollTo(0, 0); }, 'main')),
     goal && el('button', { type: 'button', className: 'next', onclick: () => tab(goal.topic === 'blocks' ? 'make' : 'explore', goal.topic) }, el('small', { textContent: `도전 과제 · ${topic.name}` }), el('b', { textContent: goal.text })));
 }
@@ -96,6 +121,7 @@ function mine() {
   const rem = A ? JSON.parse(A.reminder()) : null, level = el('select', { onchange: e => { me.level = +e.target.value; save(); } }, Q.LEVELS.map((l, i) => el('option', { value: i, textContent: l.name, selected: i === (me.level ?? 0) })));
   const cal = el('div', { className: 'cal' }, ['월', '화', '수', '목', '금', '토', '일'].map(x => el('b', { textContent: x })), cells); cal.setAttribute('role', 'img'); cal.setAttribute('aria-label', `최근 5주 가운데 ${cells.filter(c => c.className).length}일 풀었어요`);
   fill($('mine'), el('h1', { textContent: '내 기록' }), el('dl', { className: 'nums' }, [['이어서', `${run}일`], ['푼 날', `${days.length}일`], ['도전 과제', `${me.goals.length}/${Q.GOALS.length}`]].map(([a, b]) => el('div', {}, el('dt', { textContent: a }), el('dd', { textContent: b })))), cal,
+    !days.length && el('p', { className: 'empty-note', textContent: '아직은 빈 종이예요. 오늘의 다섯 문제를 마치면 이 달력에 첫 번째 색이 채워져요.' }),
     el('h2', { textContent: '설정' }), el('div', { className: 'form' }, el('label', {}, '문제 단계', level), rem && el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: rem.on, onchange: e => A.setReminder(e.target.checked, rem.hour, rem.minute) }), '하루 한 번 알림'), rem && el('label', {}, '알림 시각', el('input', { type: 'time', value: `${String(rem.hour).padStart(2, '0')}:${String(rem.minute).padStart(2, '0')}`, onchange: e => { const [h, m] = e.target.value.split(':').map(Number); if (h >= 0) A.setReminder(JSON.parse(A.reminder()).on, h, m); } }))),
     rem?.blocked && el('p', { className: 'bad', textContent: '휴대폰 설정에서 이 앱의 알림이 꺼져 있어요.' }),
     linkBox(), el('p', { className: 'sub where', textContent: link.key() ? '기록은 이 기기와, 열쇠로 이은 기기에 있어요.' : '기록은 이 기기 안에만 있어요. 잇기를 켜기 전에는 밖으로 보내지 않아요.' }), el('div', { className: 'btns' }, btn('개인정보 처리방침', () => { location.href = 'privacy.html'; }), btn('기록 모두 지우기', e => { const b = e.currentTarget; if (b.dataset.sure) { me = { level: me.level, days: {}, goals: [], now: null }; save(); localStorage.removeItem('smp.blocks'); tell(); mine(); toast('지웠어요.'); } else { b.dataset.sure = 1; b.textContent = '정말 지울까요?'; } })));
