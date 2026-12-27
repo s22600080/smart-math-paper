@@ -16,7 +16,10 @@ function parseLine(line) {
   const p = line.trim().split(',');
   if (p.length !== 9 || p[0] !== 'SMP' || p[1] !== '1') return null;
   const n = p.slice(2).map(Number);
-  if (!n.every(x => Number.isInteger(x) && x >= 0)) return null;
+  // SMP v1 fields mirror the firmware's unsigned wire types:
+  // faults:u8, seq:u16, millis:u32, three ADC readings:u16, echo:u16.
+  const max = [0xff, 0xffff, 0xffffffff, 0xffff, 0xffff, 0xffff, 0xffff];
+  if (!n.every((x, i) => Number.isInteger(x) && x >= 0 && x <= max[i])) return null;
   return { faults: n[0], seq: n[1], ms: n[2], mv: n.slice(3, 6), echo: n[6] };
 }
 
