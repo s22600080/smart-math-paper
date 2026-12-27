@@ -22,7 +22,10 @@ test('보드가 보낸 자료를 화면이 똑같이 읽는다', { skip: spawnSy
 test('깨진 자료는 버린다', () => {
   assert.equal(P.parsePacket(new DataView(new ArrayBuffer(8))), null);
   assert.equal(P.parsePacket(new DataView(new ArrayBuffer(16))), null);
-  for (const l of ['', 'SMP,1,0,1', 'SMP,2,0,1,1,1,1,1,1', 'SMP,1,0,1,x,1,1,1,1', '1,0,1,1,1,1,1']) assert.equal(P.parseLine(l), null, l);
+  for (const l of ['', 'SMP,1,0,1', 'SMP,2,0,1,1,1,1,1,1', 'SMP,1,0,1,x,1,1,1,1', '1,0,1,1,1,1,1',
+    'SMP,1,256,1,1,1,1,1,1', 'SMP,1,0,65536,1,1,1,1,1',
+    'SMP,1,0,1,4294967296,1,1,1,1', 'SMP,1,0,1,1,65536,1,1,1',
+    'SMP,1,0,1,1,1,1,65536,1']) assert.equal(P.parseLine(l), null, l);
 });
 test('곡률과 반지름', () => {
   assert.equal(P.kappaOf(10), 10); assert.equal(P.kappaOf(0), 0); assert.equal(P.radiusOf(0.1), Infinity);
