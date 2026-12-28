@@ -38,6 +38,11 @@ const radiusOf = kappa => Math.abs(kappa) < 0.2 ? Infinity : 100 / kappa;
 
 /* 보정. points: [{kappa, mv:[3]}], 평면(0)과 서로 다른 반지름 2개 이상이 있어야 한다. */
 function calibrate(points) {
+  if (!Array.isArray(points) || !points.length ||
+      points.some(p => !p || !Number.isFinite(p.kappa) || p.kappa < 0 ||
+        !Array.isArray(p.mv) || p.mv.length !== 3 || !p.mv.every(Number.isFinite))) {
+    return { error: '측정 자료 형식이 올바르지 않아요. 평평한 상태와 원통 측정값을 다시 확인해 주세요.' };
+  }
   const groups = new Map();
   for (const p of points) {
     if (p.mv.some(broken)) return { error: '센서가 끊긴 측정이 섞여 있어요. 배선을 확인하고 다시 재 주세요.' };
