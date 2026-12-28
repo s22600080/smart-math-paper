@@ -20,6 +20,12 @@ test('보드가 보낸 자료를 화면이 똑같이 읽는다', { skip: spawnSy
   assert.deepEqual(P.parseLine(line), want);
 });
 test('깨진 자료는 버린다', () => {
+  assert.equal(P.parsePacket(null), null);
+  assert.equal(P.parsePacket(undefined), null);
+  assert.equal(P.parsePacket({ byteLength: 16 }), null);
+  assert.equal(P.parseLine(null), null);
+  assert.equal(P.parseLine(undefined), null);
+  assert.equal(P.parseLine(42), null);
   assert.equal(P.parsePacket(new DataView(new ArrayBuffer(8))), null);
   assert.equal(P.parsePacket(new DataView(new ArrayBuffer(16))), null);
   for (const l of ['', 'SMP,1,0,1', 'SMP,2,0,1,1,1,1,1,1', 'SMP,1,0,1,x,1,1,1,1', '1,0,1,1,1,1,1',
