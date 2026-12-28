@@ -52,6 +52,10 @@ test('영점이 비율로 밀려도 다시 잡으면 돌아온다', () => {
   assert.match(P.retare(cal, read(sim, 40)).error, /평평/);
 });
 test('문제가 있는 보정은 이유를 알려 준다', () => {
+  assert.match(P.calibrate(null).error, /측정 자료 형식/);
+  assert.match(P.calibrate([null]).error, /측정 자료 형식/);
+  assert.match(P.calibrate([{ kappa: 1, mv: [1200, 1300] }]).error, /측정 자료 형식/);
+  assert.match(P.calibrate([{ kappa: Infinity, mv: [1200, 1300, 1400] }]).error, /측정 자료 형식/);
   const sim = new P.SimPaper({ repeat: 0, noiseMv: 0 }), pts = points(sim, 1);
   assert.match(P.calibrate(pts.slice(0, 2)).error, /평평/); assert.match(P.calibrate(pts.slice(1)).error, /평평/);
   assert.match(P.calibrate(pts.map(p => ({ ...p, mv: [p.mv[0], 1500, p.mv[2]] }))).error, /S2이 굽힘에 거의/);
