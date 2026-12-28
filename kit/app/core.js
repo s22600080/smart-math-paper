@@ -9,10 +9,16 @@ const quantile = (a, q) => { if (!a.length) return NaN; const s = [...a].sort((x
 
 /* 받은 자료 읽기: 형식은 firmware/smart-paper/paper_core.h와 같아야 한다 */
 function parsePacket(v) {
-  if (v.byteLength < 16 || v.getUint8(0) !== 1) return null;
+  // Web Serial adapters and tests can hand this boundary null or a non-DataView.
+  // Treat malformed input as a rejected packet instead of crashing the reader.
+  if (!v || typeof v.byteLength !== 'number' || typeof v.getUint8 !== 'function' ||
+      typeof v.getUint16 !== 'function' || typeof v.getUint32 !== 'function' ||
+      v.byteLength < 16) return null;
+  if (v.getUint8(0) !== 1) return null;
   return { faults: v.getUint8(1), seq: v.getUint16(2, true), ms: v.getUint32(4, true), mv: [8, 10, 12].map(o => v.getUint16(o, true)), echo: v.getUint16(14, true) };
 }
 function parseLine(line) {
+  if (typeof line !== 'string') return null;
   const p = line.trim().split(',');
   if (p.length !== 9 || p[0] !== 'SMP' || p[1] !== '1') return null;
   const n = p.slice(2).map(Number);
